@@ -205,6 +205,40 @@ joins those to the judge's verdict on the same runs.
 > looser ruler (trusted unprovenanced numbers). Not relabeled — relabeling before
 > the agent emits sources would just be guessing at URLs that don't exist.
 
+## B4 — grounding made the judge real (2026-06-23 · agent v9-grounded-evidence)
+
+The provenance decision above said: don't gut the gate, fix the agent to supply
+real provenance. Done. v9 requires every numeric claim to be present in the page
+text at capture time (`agent_core.value_on_page` / `ungrounded_fields`); review
+counts must be copied verbatim (no `K`/`M` recall), and ungrounded extracts are
+rejected with a push to the search box. Regenerated the dataset (`regen_v9.py`),
+hand-labeled a fresh v9 gold set (`gold_v9.jsonl`, human-only), re-measured.
+
+**Apples-to-apples, amazon task only (same fixture before and after):**
+
+| | legacy v6/v7 | v9-grounded | Read |
+|---|---|---|---|
+| Cohen's κ | **0.000** | **0.636** | Judge went from chance to substantial. |
+| both-correct | 0/19 | 14/16 | Legacy: judge passed NONE of the amazon runs the human accepted. |
+| under-credit | 12 | 1 | The provenance-gate bias is gone (12→1). |
+| flip rate (k=3) | — | 6.2% | Noise unchanged and small. |
+
+The mechanism: legacy amazon runs carried no `source_url`, so the provenance
+gate failed all 19 — κ=0.000 (judge and human shared zero CORRECT verdicts). v9
+runs carry real, page-verified provenance, so the judge can actually agree. The
+one residual disagreement is the cbc "didn't prove it's *today's*" LLM-strictness
+— unrelated to grounding.
+
+> [!honest] Don't quote 0.636 naked
+> The v9 gold is **amazon-only** (sportchek/canadiantire/cbc are geo-blocked from
+> Armenia — 10/20 regen runs crashed on `Page.goto`) and **homogeneous**: 7 of 16
+> labels are the near-identical RAYMYLO `16.7K/4.7★` answer, so agreement% is
+> inflated by repetition and N=16 is small with a lopsided 14:2 class split. The
+> defensible claim is **"the provenance bias that cratered the judge is
+> eliminated (same-task κ 0.000→0.636)"**, not a precise 0.636. To harden:
+> diversify the amazon queries (de-dup the pick) and get the non-amazon tasks
+> running (VPN out of the geo-block) for a multi-task gold.
+
 ## Next (judge hardening comes before the next agent fix)
 
 1. **Harden the judge** so it can't be gamed:

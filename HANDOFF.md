@@ -76,13 +76,33 @@ provenance stays (it catches the core hallucination risk); fix the AGENT to emit
 source_url, not the gate. Today's CORRECT rate partly measures "did the agent log
 a source," not only correctness.
 
-## Next rung (B4 — root-cause fix)
-1. `agent_core`: require `source_url` in the structured extract for every claimed
-   number (SYSTEM prompt + the verify-before-done gate must reject a numeric claim
-   with no source).
-2. Regenerate the dataset under the new agent (and the tightened amazon goal,
-   `amazon-v2-full-record`).
-3. Re-run `labeler.py` (Arman) → `score_gold.py`. Provenanced-honest runs should
-   now pass the gate; κ should climb toward the 0.528 counterfactual ceiling.
-4. Also: make scorer's extractor prose-aware (reads "16.7K reviews" from a prose
-   answer, not only dict items) so error reasons are honest. Bump RUBRIC_VERSION.
+## B4 — DONE 2026-06-23 (agent v9-grounded-evidence)
+Made provenance real instead of gutting the gate. v9 verifies every numeric claim
+is on the page at capture (`value_on_page`/`ungrounded_fields`), rejects ungrounded
+extracts, pushes the agent to search. Regenerated (`regen_v9.py`), relabeled fresh
+v9 gold (`gold_v9.jsonl`, 16 human labels), re-measured.
+
+RESULT (amazon task, same fixture before/after):
+```
+              legacy v6/v7   v9-grounded
+Cohen's κ:    0.000          0.636 (substantial)
+both-correct: 0/19           14/16
+under-credit: 12             1
+```
+Provenance bias eliminated (12→1 under-credit). Discovery: v8's source_url was
+auto-stamped = current_url (theater — proved "was on a page", not "read it
+there"); v9 grounds the VALUE against page text, so a recalled "117.7K" is
+rejected while a read "16,743" passes.
+
+CAVEAT (in BASELINE.md): v9 gold is amazon-only (geo killed the rest) and
+homogeneous (7/16 near-dup RAYMYLO). Defensible claim = "provenance bias gone,
+κ 0.000→0.636", NOT a precise 0.636.
+
+## Next rung (B5 candidates)
+1. Diversify amazon gold (de-dup the RAYMYLO pick — vary the query) + VPN out of
+   the geo-block to get sportchek/canadiantire/cbc runs → multi-task gold, harden κ.
+2. Fix selection: agent returns multiple items, scorer reads item[0]; a
+   non-qualifying item[0] fails an otherwise-correct run (run [15] this round).
+   Make the agent commit to ONE qualifying pick (beware the v7 Goodhart trap).
+3. Residual disagreement class: cbc "today's headline" LLM-strictness (the only
+   v9 under-credit). Tighten VERIFY/JUDGE recency handling or accept it.

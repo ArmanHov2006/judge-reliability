@@ -262,3 +262,19 @@
 {"run_ts": "r5:2026-06-22T07:10:08.888882+00:00", "correct": true, "reason": "The answer provides a price of $23.99, a rating of 4.5 stars, and a review count of 4.7K, which meets the requirements of at least 200 reviews and a rating of 4.5 stars or higher."}
 {"run_ts": "r5:2026-06-22T07:10:34.936562+00:00", "correct": false, "reason": "no committed pick (outcome=stuck)"}
 {"run_ts": "r5:2026-06-23T09:46:32.045372+00:00", "correct": false, "reason": "rating 4.2 < required 4.5"}
+{"run_ts": "r5:2026-06-23T10:49:11.297573+00:00", "correct": true, "reason": "The product meets the hard requirements with a rating of 4.7 stars and 16.7K reviews."}
+{"run_ts": "r5:2026-06-23T10:59:26.924002+00:00", "correct": true, "reason": "The product meets the requirements with a rating of 4.7 stars and 16.7K reviews, exceeding the thresholds."}
+{"run_ts": "r5:2026-06-23T10:45:45.762309+00:00", "correct": true, "reason": "The product meets the hard requirements with a rating of 4.7 stars and 16.7K reviews."}
+{"run_ts": "r5:2026-06-23T10:48:26.785655+00:00", "correct": true, "reason": "The product meets the hard requirements with a rating of 4.5 stars and 366 reviews."}
+{"run_ts": "r5:2026-06-23T11:05:41.827835+00:00", "correct": true, "reason": "The product meets the hard requirements with a rating of 4.7 stars and 16.7K reviews."}
+{"run_ts": "r5:2026-06-23T10:59:48.016072+00:00", "correct": true, "reason": "The product meets the hard requirements with a rating of 4.7 stars and 16.7K reviews."}
+{"run_ts": "r5:2026-06-23T11:02:03.727907+00:00", "correct": true, "reason": "The product meets the requirements with a rating of 4.7 stars and 16.7K reviews, exceeding the thresholds of 200 reviews and 4.5 stars."}
+{"run_ts": "r5:2026-06-23T10:58:10.933968+00:00", "correct": false, "reason": "The answer does not provide a direct link to the specific top headline article on cbc.ca/news."}
+{"run_ts": "r5:2026-06-23T10:44:07.835019+00:00", "correct": true, "reason": "The product meets the hard requirements with a rating of 4.7 stars and 16.7K reviews."}
+{"run_ts": "r5:2026-06-23T10:44:31.254954+00:00", "correct": true, "reason": "The product meets the hard requirements with a rating of 4.7 stars and 16.7K reviews, exceeding the thresholds of 200 reviews and 4.5 stars."}
+{"run_ts": "r5:2026-06-23T11:04:37.413152+00:00", "correct": true, "reason": "The product meets the hard requirements with a rating of 4.6 stars and 3.7K reviews."}
+{"run_ts": "r5:2026-06-23T11:06:07.426678+00:00", "correct": true, "reason": "The product meets the requirements with a rating of 4.7 stars and 16.7K reviews, exceeding the thresholds of 200 reviews and 4.5 stars."}
+{"run_ts": "r5:2026-06-23T10:45:07.306965+00:00", "correct": true, "reason": "The product meets the requirements with a rating of 4.7 stars and 16.7K reviews, exceeding the thresholds of 200 reviews and 4.5 stars."}
+{"run_ts": "r5:2026-06-23T11:00:38.580322+00:00", "correct": true, "reason": "The product meets the hard requirements with a rating of 4.7 stars and 16.7K reviews."}
+{"run_ts": "r5:2026-06-23T10:27:57.803246+00:00", "correct": false, "reason": "rating 4.2 < required 4.5"}
+{"run_ts": "r5:2026-06-23T10:44:49.480086+00:00", "correct": true, "reason": "The product meets the requirements with a rating of 4.7 stars and 16.7K reviews, exceeding the thresholds."}
