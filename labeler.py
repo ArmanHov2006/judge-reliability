@@ -27,6 +27,8 @@ import os
 import random
 import sys
 
+import scorer  # stdlib-only at import time; reuse threshold parsing
+
 RUNS = "runs.jsonl"
 GOLD = "gold.jsonl"
 SEED = 42  # deterministic sample order — same 20 runs every fresh run
@@ -66,14 +68,53 @@ def labelable(run, include_all):
     return run.get("outcome") == "done" and bool(run.get("collected"))
 
 
-def fmt_collected(collected):
-    out = []
-    for c in collected or []:
-        if isinstance(c, (dict, list)):
-            out.append(json.dumps(c, ensure_ascii=False))
-        else:
-            out.append(str(c))
-    return out
+# field name varies across agent versions -> map any alias to one slot
+_ALIASES = {
+    "name": ("name", "product_name", "product", "title"),
+    "price": ("price",),
+    "rating": ("rating", "stars"),
+    "reviews": ("reviews", "review_count", "reviews_count", "num_reviews"),
+    "source": ("source_url", "source", "url"),
+}
+
+
+def _as_obj(c):
+    """A collected item as a dict if it is one (or a JSON object string), else None."""
+    if isinstance(c, dict):
+        return c
+    if isinstance(c, str) and c.strip().startswith("{"):
+        try:
+            return json.loads(c)
+        except Exception:
+            return None
+    return None
+
+
+def render_collected(collected):
+    """Print every field the agent collected, broken out: name / price / rating /
+    reviews / source. Structured items get a labeled block; prose items print raw
+    (the info is already inline). Shows raw too so nothing is hidden."""
+    if not collected:
+        print("  (nothing collected)")
+        return
+    for c in collected:
+        obj = _as_obj(c)
+        if obj is None:
+            print("  - " + str(c))
+            continue
+        picked = {}
+        for slot, keys in _ALIASES.items():
+            for k in obj:
+                if k.lower() in keys and slot not in picked:
+                    picked[slot] = obj[k]
+        for slot in ("name", "price", "rating", "reviews", "source"):
+            if slot in picked:
+                print(f"    {slot:<8}: {picked[slot]}")
+        # surface any field that didn't map to a known slot
+        extra = {k: v for k, v in obj.items()
+                 if not any(k.lower() in keys for keys in _ALIASES.values())}
+        if extra:
+            print(f"    other   : {json.dumps(extra, ensure_ascii=False)}")
 
 
 def prompt(i, n, run):
@@ -84,12 +125,12 @@ def prompt(i, n, run):
     print("-" * 72)
     print("GOAL:")
     print("  " + (run.get("goal") or "(none)"))
+    thr = scorer.parse_thresholds(run.get("goal") or "")
+    if thr:
+        bar = "  ".join(f"{k}>={v:g}" for k, v in thr.items())
+        print(f"  hard thresholds parsed: {bar}")
     print("\nCOLLECTED ANSWER:")
-    items = fmt_collected(run.get("collected"))
-    if not items:
-        print("  (nothing collected)")
-    for it in items:
-        print("  - " + it)
+    render_collected(run.get("collected"))
     print("-" * 72)
     print("Does the answer satisfy EVERY hard requirement in the goal?")
     while True:
