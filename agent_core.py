@@ -15,12 +15,14 @@ from playwright.async_api import async_playwright
 from openai import AsyncOpenAI
 from dotenv import load_dotenv
 
+import scorer  # stdlib-only at import; reuse threshold parsing + pick selection
+
 # MODEL = "claude-haiku-4-5-20251001"  # Anthropic loop model (kept for revert)
 MODEL = "gpt-4o-mini"  # ~6-8x cheaper than Haiku 4.5 for this loop
 
 # Stamp every run so the scorer can separate eval results by code version.
 # Bump this whenever loop logic changes (e.g. added the repeat-guard).
-CODE_VERSION = "v9-grounded-evidence"
+CODE_VERSION = "v10-commit-best-pick"
 
 SYSTEM = (
     "You are a web navigation agent. Respond ONLY with a valid JSON object. "
@@ -124,6 +126,23 @@ def ungrounded_fields(parsed_arg, page_text):
             if not value_on_page(parsed_arg[key], page_text):
                 bad.append(key)
     return bad
+
+
+def commit_best_pick(goal, collected):
+    """The goal says 'choose ONE' — so at done, collapse collected to the single
+    best-qualifying item instead of dumping the whole list (which lets a junk
+    item[0] sink an otherwise-correct run). Deterministic, uses only the grounded
+    data already gathered: NOT a new LLM call, NOT gameable (grounding already
+    guarantees every candidate is real). No-op when the goal has no numeric
+    thresholds (e.g. a headline) or when nothing collected qualifies — better to
+    keep everything than to silently drop the agent's only evidence."""
+    thresholds = scorer.parse_thresholds(goal or "")
+    if not thresholds:
+        return collected
+    chosen, _f, _s, qualified = scorer.select_best_pick(collected, thresholds)
+    if qualified and chosen is not None:
+        return [chosen]
+    return collected
 
 
 async def verify_goal_met(client, model, goal, collected):
@@ -330,6 +349,8 @@ async def run_agent(goal, start_url, model=MODEL, max_turns=15, task_id=None,
                             client, model, goal, state["collected"])
                         if satisfied:
                             state["history"].append(action_data)
+                            # v10: commit to ONE best-qualifying pick, not a list.
+                            state["collected"] = commit_best_pick(goal, state["collected"])
                             state["outcome"] = "done"
                             print("Goal satisfied on extract — done.")
                             break
@@ -353,6 +374,8 @@ async def run_agent(goal, start_url, model=MODEL, max_turns=15, task_id=None,
                             satisfied, missing = await verify_goal_met(
                                 client, model, goal, state["collected"])
                             if satisfied:
+                                # v10: commit to ONE best-qualifying pick, not a list.
+                                state["collected"] = commit_best_pick(goal, state["collected"])
                                 state["outcome"] = "done"
                                 print("Goal verified achieved!")
                                 break

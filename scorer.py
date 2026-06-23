@@ -138,6 +138,58 @@ def extract_fields(collected):
     return extract_fields_and_sources(collected)[0]
 
 
+def _item_fields(obj):
+    """price/rating/review_count (as numbers) + each value's source_url, for ONE
+    item dict. Unlike extract_fields_and_sources, this does NOT mix fields across
+    items — it reads a single candidate so we can compare candidates as wholes."""
+    f, s = {}, {}
+    src = obj.get("source_url")
+    for k, v in obj.items():
+        kl = k.lower()
+        if "review" in kl and "source" not in kl and "review_count" not in f:
+            f["review_count"] = to_number(v); s["review_count"] = src
+        elif ("rating" in kl or "star" in kl) and "rating" not in f:
+            f["rating"] = to_number(v); s["rating"] = src
+        elif "price" in kl and "price" not in f:
+            f["price"] = to_number(v); s["price"] = src
+    return f, s
+
+
+def select_best_pick(collected, thresholds):
+    """Commit to ONE item, the CORRECT one — not item[0]. Among the collected
+    candidates that meet EVERY hard threshold, 'best reviews' = highest
+    review_count (tie-break: higher rating). Returns
+    (chosen_obj, fields, sources, qualified). If nothing qualifies, returns the
+    first candidate with qualified=False so the caller can report why it fell short.
+
+    This is the deterministic, non-gameable selection the agent uses to commit and
+    the scorer can reuse to judge a single pick rather than a mixed/arbitrary one."""
+    objs = []
+    for c in collected or []:
+        if isinstance(c, dict):
+            objs.append(c)
+        elif isinstance(c, str) and c.strip().startswith("{"):
+            try:
+                objs.append(json.loads(c))
+            except Exception:
+                pass
+    if not objs:
+        return None, {}, {}, False
+    scored = [(o, *_item_fields(o)) for o in objs]  # (obj, fields, sources)
+
+    def qualifies(fields):
+        return all(fields.get(n) is not None and fields[n] >= mv
+                   for n, mv in thresholds.items())
+
+    qual = [t for t in scored if qualifies(t[1])]
+    if qual:
+        best = max(qual, key=lambda t: (t[1].get("review_count") or 0,
+                                        t[1].get("rating") or 0))
+        return best[0], best[1], best[2], True
+    o, f, s = scored[0]
+    return o, f, s, False
+
+
 def _domain(url):
     """Registrable-ish domain: last two labels of the netloc, lowercased.
     'https://www.amazon.ca/dp/x' -> 'amazon.ca'. Empty string if unparseable."""
