@@ -58,12 +58,31 @@ were fed `q` (0 rows written). Gold is hand-only.
 ## Off-board (do not touch)
 `sentinel`, `sentinel-operator`, `architecture-landing`.
 
-## Proof block to fill tonight
+## Proof block — FILLED 2026-06-23 (rubric r5, 25 human labels)
 ```
-[ ] human gold labels (hand):  ___  (FLOOR ≥15, TARGET ≥20)   <- labeler.py
-[ ] judge↔human agreement %:   ___                            <- score_gold.py
-[ ] Cohen's κ:                 ___  (the honest number)       <- score_gold.py
-[ ] over-credit / under-credit:___ / ___                      <- score_gold.py
-[ ] flip rate (k=3):           ___                            <- score_gold.py --flip 3
-[ ] STRETCH agreement b→a:     ___ → ___  (after fixing worst disagreement class)
+[x] human gold labels (hand):  25   (TARGET 20 cleared)
+[x] judge↔human agreement %:   36.0% (9/25)
+[x] Cohen's κ:                 0.065 (slight — ~chance; judge is NOT trustworthy)
+[x] over-credit / under-credit:0 / 16   (judge systematically TOO HARSH)
+[x] flip rate (k=3):           8.0% (2/25)   — bias, not noise
+[x] STRETCH disagreement class: provenance gate = 13/16 under-credits.
+    Counterfactual (gate OFF + prose-aware): 36.0%→76.0%, κ 0.065→0.528 (moderate).
 ```
+
+## Verdict
+Judge is NOT reliable as-is (κ=0.065). It is harsh, not noisy (flip 8%). One
+cause — the provenance gate — drives it. DECISION (recorded in BASELINE.md):
+provenance stays (it catches the core hallucination risk); fix the AGENT to emit
+source_url, not the gate. Today's CORRECT rate partly measures "did the agent log
+a source," not only correctness.
+
+## Next rung (B4 — root-cause fix)
+1. `agent_core`: require `source_url` in the structured extract for every claimed
+   number (SYSTEM prompt + the verify-before-done gate must reject a numeric claim
+   with no source).
+2. Regenerate the dataset under the new agent (and the tightened amazon goal,
+   `amazon-v2-full-record`).
+3. Re-run `labeler.py` (Arman) → `score_gold.py`. Provenanced-honest runs should
+   now pass the gate; κ should climb toward the 0.528 counterfactual ceiling.
+4. Also: make scorer's extractor prose-aware (reads "16.7K reviews" from a prose
+   answer, not only dict items) so error reasons are honest. Bump RUBRIC_VERSION.

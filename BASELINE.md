@@ -164,6 +164,47 @@ Result — **v7-structured-extract amazon: CORRECT 6/7 = 85.7%** (vs v6 18.2%).
 > True amazon correctness sits between ~45% and 85.7%. Not yet nailed. Floor done;
 > the two remaining holes are now concrete and located.
 
+## Judge reliability — measured against human gold (2026-06-23 · rubric r5)
+
+The judge was never anchored to ground truth. Now it is: Arman hand-labeled 25
+runs (`gold.jsonl`, human-only — Claude never labeled, HARD GATE). `score_gold.py`
+joins those to the judge's verdict on the same runs.
+
+| Metric | Value | Read |
+|---|---|---|
+| **Judge↔human agreement** | **36.0%** (9/25) | Raw % — but the base rate is lopsided, so read κ. |
+| **Cohen's κ** | **0.065** (slight) | Barely above chance. The judge and the human are running different rulers. |
+| over-credit | **0** | Judge never passed an answer the human failed. Not the lenient direction. |
+| under-credit | **16** | Judge failed 16 answers the human accepted. The judge is systematically *too harsh*. |
+| flip rate (k=3) | 8% (2/25) | Re-judge noise is real but small — this is **bias, not noise**. |
+
+> [!finding] One gate explains almost the whole gap
+> Breaking the 16 under-credits down by judge reason: **13 trace to the
+> provenance gate**, 3 to LLM strictness (cbc "didn't prove it's *today's*";
+> shoe "not proven black"). The 5 that report "no review_count evidence" are
+> provenance fails in disguise — the evidence was in the answer as *prose*, the
+> scorer's extractor only reads structured dicts, so it bails before reaching the
+> number; fix the extractor and those answers still fail provenance (prose
+> carries no `source_url`). So effectively **all 13 = the provenance gate.**
+>
+> Counterfactual, provenance gate OFF + prose-aware extraction:
+> **agreement 76.0%, κ=0.528 (moderate)**, under-credit 16→6. One gate moves the
+> judge from useless to moderate.
+
+> [!decision] Provenance stays — fix the agent, not the gate
+> Dropping the gate buys κ=0.528 tonight but blinds the eval to the #1 web-agent
+> failure: confabulating numbers it never read (already caught red-handed in the
+> v7-select-and-commit experiment above). The judge's *instinct* is right. Its
+> *implementation* can't tell "agent didn't log the source" from "agent invented
+> it" — it fails both. **Root-cause fix: make the agent ALWAYS emit `source_url`
+> for any claimed number, regenerate the dataset, then relabel gold under the
+> now-consistent rubric.** Until then, today's headline CORRECT rate is partly
+> measuring "did the agent log a source," not only "was the agent right."
+>
+> Implication for the gold: on the 8 provenance cases the *human* labels are the
+> looser ruler (trusted unprovenanced numbers). Not relabeled — relabeling before
+> the agent emits sources would just be guessing at URLs that don't exist.
+
 ## Next (judge hardening comes before the next agent fix)
 
 1. **Harden the judge** so it can't be gamed:
