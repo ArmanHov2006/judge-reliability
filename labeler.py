@@ -140,7 +140,18 @@ def prompt(i, n, run):
         print("  enter one of: c w s u q")
 
 
+def _opt(flag):
+    """Value following `flag` in argv, or None."""
+    if flag in sys.argv:
+        try:
+            return sys.argv[sys.argv.index(flag) + 1]
+        except IndexError:
+            return None
+    return None
+
+
 def main():
+    global GOLD
     include_all = "--all" in sys.argv
     n_target = 20
     if "-n" in sys.argv:
@@ -149,19 +160,37 @@ def main():
         except (ValueError, IndexError):
             print("-n needs a number"); return
 
+    # --gold FILE: write to a separate gold set (keeps the legacy "before" gold
+    # intact for the before/after kappa story). --version V: only pool runs from
+    # that agent code_version, so a v9 gold set isn't contaminated by legacy runs.
+    gold_file = _opt("--gold")
+    if gold_file:
+        GOLD = gold_file
+    want_version = _opt("--version")
+
     runs = load_runs()
     done_keys = load_gold_keys()
 
-    pool = [r for r in runs if labelable(r, include_all) and r.get("started_at") not in done_keys]
+    def in_pool(r):
+        if not labelable(r, include_all):
+            return False
+        if r.get("started_at") in done_keys:
+            return False
+        if want_version and r.get("code_version") != want_version:
+            return False
+        return True
+
+    pool = [r for r in runs if in_pool(r)]
     random.Random(SEED).shuffle(pool)
     batch = pool[:n_target]
 
+    vtag = f" (version={want_version})" if want_version else ""
     if not batch:
-        print(f"Nothing left to label. gold.jsonl has {len(done_keys)} labels.")
+        print(f"Nothing left to label{vtag}. {GOLD} has {len(done_keys)} labels.")
         return
 
-    print(f"gold.jsonl: {len(done_keys)} existing labels. "
-          f"{len(pool)} unlabeled in pool -- labeling up to {len(batch)} now.")
+    print(f"{GOLD}: {len(done_keys)} existing labels. "
+          f"{len(pool)} unlabeled in pool{vtag} -- labeling up to {len(batch)} now.")
 
     written = []  # gold records appended this session, for undo
     i = 0
@@ -198,14 +227,15 @@ def main():
         i += 1
 
     total = len(load_gold_keys())
-    print(f"\nSaved. gold.jsonl now has {total} labels "
+    print(f"\nSaved. {GOLD} now has {total} labels "
           f"(+{len(written)} this session).")
+    score_cmd = f"python score_gold.py --gold {GOLD}" if GOLD != "gold.jsonl" else "python score_gold.py"
     if total < 15:
         print(f"FLOOR is 15 -- {15 - total} more to go.")
     elif total < 20:
         print(f"Hit FLOOR (15). TARGET is 20 -- {20 - total} more.")
     else:
-        print("Hit TARGET (20+). Next: python score_gold.py")
+        print(f"Hit TARGET (20+). Next: {score_cmd}")
 
 
 def _rewrite_gold_without(started_at):

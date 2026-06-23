@@ -27,11 +27,23 @@ import sys
 import scorer  # reuse the exact judge the agent is graded by
 
 
+def gold_path():
+    """--gold FILE selects which gold set to score (default gold.jsonl). Lets us
+    score the legacy 'before' set and the v9 'after' set separately."""
+    if "--gold" in sys.argv:
+        try:
+            return sys.argv[sys.argv.index("--gold") + 1]
+        except IndexError:
+            pass
+    return "gold.jsonl"
+
+
 def load_gold():
-    if not os.path.exists("gold.jsonl"):
+    path = gold_path()
+    if not os.path.exists(path):
         return []
     gold = []
-    with open("gold.jsonl", encoding="utf-8") as f:
+    with open(path, encoding="utf-8") as f:
         for line in f:
             line = line.strip()
             if line:
@@ -201,7 +213,8 @@ def run_flip(gold, runs, k):
 def main():
     gold = load_gold()
     if not gold:
-        print("gold.jsonl is empty. Hand-label first: python labeler.py")
+        print(f"{gold_path()} is empty. Hand-label first: python labeler.py"
+              + (f" --gold {gold_path()}" if gold_path() != "gold.jsonl" else ""))
         return
     runs = load_runs_by_key()
 
