@@ -6,6 +6,7 @@ The engine is the asset; the task is swappable. Each run appends a trace to runs
 import asyncio
 import os
 import json
+import re
 import time
 from datetime import datetime, timezone
 from urllib.parse import urlparse
@@ -55,15 +56,16 @@ SYSTEM = (
     "5. Once you have ONE qualifying item with its price + evidence, use 'done' to end.\n"
     "6. The FINAL 'extract' (the one that satisfies the goal) MUST set arg to a JSON "
     'object, not a sentence: {"name": "...", "price": "...", "rating": "...", '
-    '"review_count": "...", "evidence": "..."}. '
+    '"review_count": "..."}. '
     "Use the actual values you read from the page; omit a key only if the goal does not "
     "require it. Do NOT wrap the numbers in prose.\n"
-    '7. The "evidence" key is MANDATORY and must be text COPIED VERBATIM from the '
-    "PAGE TEXT shown to you — the exact snippet containing the numbers you are "
-    "reporting (e.g. \"Owala FreeSip ... 4.6 117,649 ratings $41.97\"). Copy it "
-    "character-for-character; do NOT paraphrase, reformat, or invent it. If you cannot "
-    "find a snippet on the page that shows these values, you have NOT seen the data — "
-    "go read the actual page instead of guessing."
+    "7. GROUNDING — every number you report is checked against the page text. Copy each "
+    "value EXACTLY as the page shows it. For review_count, copy the full digits with "
+    "commas (e.g. \"117,649\") — NEVER abbreviate to '117.7K' or round from memory; an "
+    "abbreviated or recalled number will be REJECTED as ungrounded. If the current page "
+    "does not actually display the review count/rating for an item, you have NOT seen "
+    "that data: use the SEARCH BOX (type action with the product query) to reach a "
+    "results page that shows it, rather than guessing values off a category page."
 )
 
 # v5: a generic self-verification gate. Before accepting 'done', ask the model
@@ -87,23 +89,41 @@ VERIFY_SYSTEM = (
 
 
 def _norm(s):
-    """Lowercase + collapse all whitespace — so a verbatim-evidence match is
-    robust to the agent's spacing/newline differences but nothing else."""
-    return " ".join(str(s).lower().split())
+    """Lowercase + collapse whitespace + drop commas — so a value match is robust
+    to the agent's spacing and to '117,649' vs '117649', but nothing else."""
+    return " ".join(str(s).lower().split()).replace(",", "")
 
 
-def evidence_grounded(evidence, page_text, min_len=8):
-    """v9 grounding: True only if the agent's `evidence` snippet actually appears
-    in the page text. This is what makes provenance REAL — a hallucinated number
-    can't come with a page snippet that isn't on the page. Substring match on
-    whitespace-normalized text; too-short snippets are rejected (a 2-char snippet
-    would trivially match)."""
-    if not evidence:
+def _value_token(val):
+    """The numeric core of a reported value: '117,649'->'117649', '$41.97'->'41.97',
+    '4.6 out of 5'->'4.6', '16.7K'->'16.7k'. None if no number present."""
+    s = _norm(val).replace("$", "").strip()
+    m = re.search(r"\d+(?:\.\d+)?\s*[km]?", s)
+    return m.group(0).replace(" ", "") if m else None
+
+
+def value_on_page(val, page_text):
+    """v9 grounding: True if the agent's reported value is actually present in the
+    page text. A hallucinated review count can't appear on the page. Counts must be
+    copied verbatim (the prompt forbids K/M abbreviation), so '117649' grounds
+    against '117,649' but a from-memory '117.7K' against a page showing '117,683'
+    does NOT — which is the point: the agent must read, not recall."""
+    tok = _value_token(val)
+    if not tok or len(tok) < 2:
         return False
-    e = _norm(evidence)
-    if len(e) < min_len:
-        return False
-    return e in _norm(page_text)
+    return tok in _norm(page_text)
+
+
+def ungrounded_fields(parsed_arg, page_text):
+    """Which high-signal numeric fields the agent reported but that are NOT on the
+    page. review_count is the one fabrication hides in; rating/price are secondary
+    corroboration. Returns the list of offending field names."""
+    bad = []
+    for key in ("review_count", "reviews", "rating", "stars", "price"):
+        if key in parsed_arg and parsed_arg[key] not in (None, ""):
+            if not value_on_page(parsed_arg[key], page_text):
+                bad.append(key)
+    return bad
 
 
 async def verify_goal_met(client, model, goal, collected):
@@ -271,20 +291,24 @@ async def run_agent(goal, start_url, model=MODEL, max_turns=15, task_id=None,
 
                         if isinstance(parsed_arg, dict):
                             parsed_arg["source_url"] = current_url
-                            # v9 grounding gate: a structured claim must come with an
-                            # `evidence` snippet that is actually on the page. Reject
-                            # ungrounded claims and feed back — this is what stops the
-                            # agent inventing numbers while sitting on a same-domain page.
-                            if not evidence_grounded(parsed_arg.get("evidence"), page_text):
-                                print("Ungrounded extract — evidence not found in page text. Rejecting.")
+                            # v9 grounding gate: every numeric claim must actually be on
+                            # the page. This is what stops the agent inventing numbers
+                            # while sitting on a same-domain page (the v8 hole).
+                            bad = ungrounded_fields(parsed_arg, page_text)
+                            if bad:
+                                print(f"Ungrounded extract — {bad} not found in page text. Rejecting.")
+                                # Block this exact extract so the repeat-guard forces a NEW
+                                # plan (otherwise the agent re-asserts it 3x -> 'stuck').
+                                failed_sigs.add(sig)
                                 state["history"].append({
                                     "action": "ungrounded",
                                     "extracted": arg,
                                     "message": (
-                                        "Your 'evidence' was NOT found in the PAGE TEXT. Do NOT "
-                                        "invent values. Copy the EXACT snippet from the page that "
-                                        "shows the price/rating/review count, or navigate to a page "
-                                        "that actually displays them, then extract again."),
+                                        f"These values are NOT in the PAGE TEXT: {bad}. You are "
+                                        "guessing, not reading. If the current page does not show "
+                                        "review counts per item, use the SEARCH BOX (type action) "
+                                        "to reach a results page that does, then copy the numbers "
+                                        "EXACTLY as shown (e.g. 117,649 — never abbreviate to K/M)."),
                                 })
                                 await asyncio.sleep(1)
                                 continue
