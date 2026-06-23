@@ -19,7 +19,7 @@ MODEL = "gpt-4o-mini"  # ~6-8x cheaper than Haiku 4.5 for this loop
 
 # Stamp every run so the scorer can separate eval results by code version.
 # Bump this whenever loop logic changes (e.g. added the repeat-guard).
-CODE_VERSION = "v8-source-url"
+CODE_VERSION = "v9-grounded-evidence"
 
 SYSTEM = (
     "You are a web navigation agent. Respond ONLY with a valid JSON object. "
@@ -54,9 +54,16 @@ SYSTEM = (
     "same item. Do NOT 'done' on a bare answer that lacks this evidence.\n"
     "5. Once you have ONE qualifying item with its price + evidence, use 'done' to end.\n"
     "6. The FINAL 'extract' (the one that satisfies the goal) MUST set arg to a JSON "
-    'object, not a sentence: {"price": "...", "rating": "...", "review_count": "..."}. '
+    'object, not a sentence: {"name": "...", "price": "...", "rating": "...", '
+    '"review_count": "...", "evidence": "..."}. '
     "Use the actual values you read from the page; omit a key only if the goal does not "
-    "require it. Do NOT wrap the numbers in prose."
+    "require it. Do NOT wrap the numbers in prose.\n"
+    '7. The "evidence" key is MANDATORY and must be text COPIED VERBATIM from the '
+    "PAGE TEXT shown to you — the exact snippet containing the numbers you are "
+    "reporting (e.g. \"Owala FreeSip ... 4.6 117,649 ratings $41.97\"). Copy it "
+    "character-for-character; do NOT paraphrase, reformat, or invent it. If you cannot "
+    "find a snippet on the page that shows these values, you have NOT seen the data — "
+    "go read the actual page instead of guessing."
 )
 
 # v5: a generic self-verification gate. Before accepting 'done', ask the model
@@ -77,6 +84,26 @@ VERIFY_SYSTEM = (
     'Respond ONLY with JSON: {"satisfied": true|false, "missing": "<one sentence: '
     'what evidence is still needed>"}.'
 )
+
+
+def _norm(s):
+    """Lowercase + collapse all whitespace — so a verbatim-evidence match is
+    robust to the agent's spacing/newline differences but nothing else."""
+    return " ".join(str(s).lower().split())
+
+
+def evidence_grounded(evidence, page_text, min_len=8):
+    """v9 grounding: True only if the agent's `evidence` snippet actually appears
+    in the page text. This is what makes provenance REAL — a hallucinated number
+    can't come with a page snippet that isn't on the page. Substring match on
+    whitespace-normalized text; too-short snippets are rejected (a 2-char snippet
+    would trivially match)."""
+    if not evidence:
+        return False
+    e = _norm(evidence)
+    if len(e) < min_len:
+        return False
+    return e in _norm(page_text)
 
 
 async def verify_goal_met(client, model, goal, collected):
@@ -239,13 +266,34 @@ async def run_agent(goal, start_url, model=MODEL, max_turns=15, task_id=None,
                         # list extracts are wrapped so they're never unprovenanced.
                         try:
                             parsed_arg = json.loads(arg)
-                            if isinstance(parsed_arg, dict):
-                                parsed_arg["source_url"] = current_url
-                                state["collected"].append(parsed_arg)
-                            else:
-                                state["collected"].append(
-                                    {"value": parsed_arg, "source_url": current_url})
                         except json.JSONDecodeError:
+                            parsed_arg = None
+
+                        if isinstance(parsed_arg, dict):
+                            parsed_arg["source_url"] = current_url
+                            # v9 grounding gate: a structured claim must come with an
+                            # `evidence` snippet that is actually on the page. Reject
+                            # ungrounded claims and feed back — this is what stops the
+                            # agent inventing numbers while sitting on a same-domain page.
+                            if not evidence_grounded(parsed_arg.get("evidence"), page_text):
+                                print("Ungrounded extract — evidence not found in page text. Rejecting.")
+                                state["history"].append({
+                                    "action": "ungrounded",
+                                    "extracted": arg,
+                                    "message": (
+                                        "Your 'evidence' was NOT found in the PAGE TEXT. Do NOT "
+                                        "invent values. Copy the EXACT snippet from the page that "
+                                        "shows the price/rating/review count, or navigate to a page "
+                                        "that actually displays them, then extract again."),
+                                })
+                                await asyncio.sleep(1)
+                                continue
+                            parsed_arg["grounded"] = True
+                            state["collected"].append(parsed_arg)
+                        elif parsed_arg is not None:
+                            state["collected"].append(
+                                {"value": parsed_arg, "source_url": current_url})
+                        else:
                             state["collected"].append(
                                 {"value": arg, "source_url": current_url})
                             print(f"Failed to parse extracted argument: {arg}")
