@@ -98,11 +98,28 @@ CAVEAT (in BASELINE.md): v9 gold is amazon-only (geo killed the rest) and
 homogeneous (7/16 near-dup RAYMYLO). Defensible claim = "provenance bias gone,
 κ 0.000→0.636", NOT a precise 0.636.
 
+## B4.5 — DONE: commit to one best pick (agent v10-commit-best-pick)
+Fixed the item[0] selection. run [15] showed the agent dumping [Bambaw 4.2★,
+RAYMYLO 4.7★]; scorer read item[0]=Bambaw → WRONG (human agreed: no commitment).
+Fixing the SCORER to cherry-pick the good item would reward shotgunning and drop
+κ. Right fix at the source: `scorer.select_best_pick` chooses the best-reviewed
+candidate meeting all thresholds; `agent_core.commit_best_pick` collapses
+collected to that ONE item at both done points. Deterministic, no LLM call, not
+gameable (v9 grounding guarantees candidates are real). No-op for threshold-free
+goals / when nothing qualifies.
+
+VERIFIED structurally (12-run v10 regen): collected size distribution {1: 7} —
+every done run holds exactly one item, 0 multi, all picks qualifying + grounded.
+The item[0] failure class is gone by construction. κ re-measure deferred to B5
+(a homogeneous amazon re-label would just reconfirm ~0.636; worth doing only on a
+diversified gold).
+
 ## Next rung (B5 candidates)
-1. Diversify amazon gold (de-dup the RAYMYLO pick — vary the query) + VPN out of
-   the geo-block to get sportchek/canadiantire/cbc runs → multi-task gold, harden κ.
-2. Fix selection: agent returns multiple items, scorer reads item[0]; a
-   non-qualifying item[0] fails an otherwise-correct run (run [15] this round).
-   Make the agent commit to ONE qualifying pick (beware the v7 Goodhart trap).
-3. Residual disagreement class: cbc "today's headline" LLM-strictness (the only
+1. Diversify the gold: vary the amazon query (de-dup the RAYMYLO monoculture) +
+   VPN out of the geo-block for sportchek/canadiantire/cbc → multi-task gold.
+   THEN relabel under v10 and re-measure κ (this is where the number gets real).
+2. Residual disagreement class: cbc "today's headline" LLM-strictness (the only
    v9 under-credit). Tighten VERIFY/JUDGE recency handling or accept it.
+3. Provenance is still page-level, not item-level: source_url = the page the
+   agent was on, grounding checks the value is somewhere in page text — it does
+   NOT prove the number sits next to THAT product. Tighten if it bites.
