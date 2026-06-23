@@ -1,0 +1,185 @@
+"""Hand-label CLI — the ONLY source of ground truth in this eval.
+
+Arman labels runs by hand. The judge never sees these labels; these labels
+judge the judge. Claude must NOT run this to fill gold.jsonl — a judge graded
+by a judge is circular and voids the measurement (see HANDOFF.md HARD GATE).
+
+What it does:
+  - Pulls runs the judge actually has to *think* about: outcome 'done' WITH a
+    collected answer. Non-done runs the judge auto-fails (no commit = not
+    correct); labeling those just pads agreement % with free agreements and
+    lies to Cohen's kappa. So we label the contested stratum only.
+  - Shows goal + start_url + collected answer. Hides the judge's verdict on
+    purpose — seeing it would anchor the human and void the comparison.
+  - Appends one JSON line per label to gold.jsonl, keyed by started_at (unique
+    per run, the same identity the scorer's judge cache uses).
+  - Resumable: re-running skips runs already in gold.jsonl.
+
+Usage:
+  python labeler.py            # label up to 20 unlabeled runs
+  python labeler.py -n 30      # label up to 30
+  python labeler.py --all      # include non-done runs too (not recommended)
+
+Keys while labeling:  c=correct   w=wrong   s=skip   u=undo last   q=save+quit
+"""
+import json
+import os
+import random
+import sys
+
+RUNS = "runs.jsonl"
+GOLD = "gold.jsonl"
+SEED = 42  # deterministic sample order — same 20 runs every fresh run
+
+# Keep consistent with scorer.py: these fixtures are unreachable from Armenia,
+# not agent failures, so they are not labelable signal either.
+EXCLUDED_DOMAINS = ("bestbuy.ca",)
+
+
+def load_runs():
+    runs = []
+    with open(RUNS, encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if line:
+                runs.append(json.loads(line))
+    return runs
+
+
+def load_gold_keys():
+    keys = set()
+    if os.path.exists(GOLD):
+        with open(GOLD, encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if line:
+                    keys.add(json.loads(line)["started_at"])
+    return keys
+
+
+def labelable(run, include_all):
+    if any(d in (run.get("start_url") or "") for d in EXCLUDED_DOMAINS):
+        return False
+    if include_all:
+        return True
+    # contested stratum: agent committed AND collected something
+    return run.get("outcome") == "done" and bool(run.get("collected"))
+
+
+def fmt_collected(collected):
+    out = []
+    for c in collected or []:
+        if isinstance(c, (dict, list)):
+            out.append(json.dumps(c, ensure_ascii=False))
+        else:
+            out.append(str(c))
+    return out
+
+
+def prompt(i, n, run):
+    print("\n" + "=" * 72)
+    print(f"[{i}/{n}]  task={run.get('task_id') or '?'}  "
+          f"ver={run.get('code_version') or '?'}  outcome={run.get('outcome')}")
+    print(f"start_url: {run.get('start_url') or '(none)'}")
+    print("-" * 72)
+    print("GOAL:")
+    print("  " + (run.get("goal") or "(none)"))
+    print("\nCOLLECTED ANSWER:")
+    items = fmt_collected(run.get("collected"))
+    if not items:
+        print("  (nothing collected)")
+    for it in items:
+        print("  - " + it)
+    print("-" * 72)
+    print("Does the answer satisfy EVERY hard requirement in the goal?")
+    while True:
+        ans = input("  [c]orrect  [w]rong  [s]kip  [u]ndo  [q]uit > ").strip().lower()
+        if ans in ("c", "w", "s", "u", "q"):
+            return ans
+        print("  enter one of: c w s u q")
+
+
+def main():
+    include_all = "--all" in sys.argv
+    n_target = 20
+    if "-n" in sys.argv:
+        try:
+            n_target = int(sys.argv[sys.argv.index("-n") + 1])
+        except (ValueError, IndexError):
+            print("-n needs a number"); return
+
+    runs = load_runs()
+    done_keys = load_gold_keys()
+
+    pool = [r for r in runs if labelable(r, include_all) and r.get("started_at") not in done_keys]
+    random.Random(SEED).shuffle(pool)
+    batch = pool[:n_target]
+
+    if not batch:
+        print(f"Nothing left to label. gold.jsonl has {len(done_keys)} labels.")
+        return
+
+    print(f"gold.jsonl: {len(done_keys)} existing labels. "
+          f"{len(pool)} unlabeled in pool -- labeling up to {len(batch)} now.")
+
+    written = []  # gold records appended this session, for undo
+    i = 0
+    while i < len(batch):
+        run = batch[i]
+        ans = prompt(i + 1, len(batch), run)
+        if ans == "q":
+            break
+        if ans == "s":
+            i += 1
+            continue
+        if ans == "u":
+            if not written:
+                print("  nothing to undo this session."); continue
+            last = written.pop()
+            _rewrite_gold_without(last["started_at"])
+            print(f"  undid label for {last['started_at']}")
+            i = max(0, i - 1)
+            continue
+        rec = {
+            "started_at": run.get("started_at"),
+            "task_id": run.get("task_id"),
+            "code_version": run.get("code_version"),
+            "outcome": run.get("outcome"),
+            "goal": run.get("goal"),
+            "start_url": run.get("start_url"),
+            "collected": run.get("collected"),
+            "label": "correct" if ans == "c" else "wrong",
+            "labeled_by": "human",
+        }
+        with open(GOLD, "a", encoding="utf-8") as f:
+            f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+        written.append(rec)
+        i += 1
+
+    total = len(load_gold_keys())
+    print(f"\nSaved. gold.jsonl now has {total} labels "
+          f"(+{len(written)} this session).")
+    if total < 15:
+        print(f"FLOOR is 15 -- {15 - total} more to go.")
+    elif total < 20:
+        print(f"Hit FLOOR (15). TARGET is 20 -- {20 - total} more.")
+    else:
+        print("Hit TARGET (20+). Next: python score_gold.py")
+
+
+def _rewrite_gold_without(started_at):
+    if not os.path.exists(GOLD):
+        return
+    kept = []
+    with open(GOLD, encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if line and json.loads(line)["started_at"] != started_at:
+                kept.append(line)
+    with open(GOLD, "w", encoding="utf-8") as f:
+        for line in kept:
+            f.write(line + "\n")
+
+
+if __name__ == "__main__":
+    main()
