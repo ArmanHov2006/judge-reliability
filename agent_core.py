@@ -105,7 +105,8 @@ def clean_json_response(text):
     return json.loads(text)
 
 
-async def run_agent(goal, start_url, model=MODEL, max_turns=15, task_id=None):
+async def run_agent(goal, start_url, model=MODEL, max_turns=15, task_id=None,
+                    task_version=None):
     load_dotenv()
     api_key = os.getenv("OPENAI_API_KEY")
     if not api_key:
@@ -121,8 +122,9 @@ async def run_agent(goal, start_url, model=MODEL, max_turns=15, task_id=None):
     state = {
         "goal": goal,
         "model": model,
-        "code_version": CODE_VERSION,
+        "code_version": CODE_VERSION,   # version of the AGENT loop
         "task_id": task_id,
+        "task_version": task_version,   # version of the TASK/goal (independent of code)
         "start_url": start_url,
         "started_at": time.strftime("%Y-%m-%d %H:%M:%S"),
         "run_ts": datetime.now(timezone.utc).isoformat(),
