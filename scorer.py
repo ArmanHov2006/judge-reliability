@@ -34,6 +34,13 @@ EXCLUDED_DOMAINS = ("bestbuy.ca",)
 JUDGMENT_CACHE = "judgments.jsonl"
 RUBRIC_VERSION = "r7"  # r7: item-level provenance extended to non-threshold tasks (r6 covered threshold tasks only)
 
+# Regression gate: the honest CORRECT% floor. Re-locked 2026-06-24 under judge r7
+# (gold agreement 96.7%, Cohen's kappa 0.651). The old 18.5% was the LENIENT
+# pre-grounding judge over-crediting -- NOT comparable to r7. You cannot gate
+# across judges: re-measure and bump this whenever RUBRIC_VERSION changes.
+BASELINE_CORRECT = 2.7   # % -- current honest floor (3/111 under r7)
+GATE_TOLERANCE   = 1.0   # pp cushion for run-to-run wobble; one flaky run won't trip it
+
 JUDGE_MODEL = "gpt-4o-mini"
 JUDGE_SYSTEM = (
     "You are a STRICT evaluator of a web agent's answer. You are given the TASK "
@@ -435,6 +442,19 @@ def main():
                   f"   stop={sp/tt*100:>5.1f}%  correct={cp/tt*100:>5.1f}%")
         else:
             print(f"  {version:<26} {task_id:<16} {sp:>4} {tt:>6}   stop={sp/tt*100:>5.1f}%")
+
+    # --- Regression gate (CI tripwire) ---------------------------------------
+    # Exit non-zero if the honest CORRECT% falls below the locked floor, so a bad
+    # agent/prompt change goes RED in CI instead of slipping in silently. Only
+    # meaningful with --judge: no judge run => no correctness number to gate on.
+    if do_judge:
+        floor = BASELINE_CORRECT - GATE_TOLERANCE
+        if correct_rate < floor:
+            print(f"\n[FAIL] REGRESSION GATE: {correct_rate:.1f}% < {floor:.1f}% "
+                  f"(baseline {BASELINE_CORRECT:.1f}% - {GATE_TOLERANCE:.1f}pp tol)")
+            sys.exit(1)
+        print(f"\n[OK] regression gate: {correct_rate:.1f}% >= {floor:.1f}% "
+              f"(baseline {BASELINE_CORRECT:.1f}%)")
 
 
 if __name__ == "__main__":
