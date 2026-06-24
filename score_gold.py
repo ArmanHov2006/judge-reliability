@@ -117,6 +117,15 @@ def rejudge_once(run, client):
                 return False
             if scorer._is_listing_url(src):  # r6: item-level grounding, mirrors judge_run
                 return False
+    else:
+        # r7: non-threshold tasks need item-level provenance too (mirrors judge_run)
+        target_domain = scorer._domain(run.get("start_url", ""))
+        srcs = scorer._item_sources(collected)
+        if not srcs:
+            return False
+        if not any((not target_domain or scorer._domain(s) == target_domain)
+                   and not scorer._is_listing_url(s) for s in srcs):
+            return False
     answer = " | ".join(str(c) for c in collected)
     resp = client.chat.completions.create(
         model=scorer.JUDGE_MODEL,

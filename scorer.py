@@ -32,7 +32,7 @@ EXCLUDED_DOMAINS = ("bestbuy.ca",)
 # keyed by RUBRIC_VERSION + run_ts. Bump RUBRIC_VERSION when JUDGE_SYSTEM changes
 # so old verdicts under a different rubric are not reused.
 JUDGMENT_CACHE = "judgments.jsonl"
-RUBRIC_VERSION = "r6"  # r6: item-level provenance — search/listing source_urls are page-level, not grounding
+RUBRIC_VERSION = "r7"  # r7: item-level provenance extended to non-threshold tasks (r6 covered threshold tasks only)
 
 JUDGE_MODEL = "gpt-4o-mini"
 JUDGE_SYSTEM = (
@@ -151,6 +151,22 @@ def _is_listing_url(url):
     if "/dp/" in u or "/gp/product/" in u:
         return False  # product-detail page = item-level provenance
     return any(m in u for m in _LISTING_MARKERS)
+
+
+def _item_sources(collected):
+    """source_url strings carried by collected items (parsing JSON-string items
+    too). Empty when the agent returned bare prose with no provenance at all."""
+    out = []
+    for c in collected:
+        obj = c if isinstance(c, dict) else None
+        if obj is None and isinstance(c, str) and c.strip().startswith("{"):
+            try:
+                obj = json.loads(c)
+            except Exception:
+                obj = None
+        if isinstance(obj, dict) and obj.get("source_url"):
+            out.append(obj["source_url"])
+    return out
 
 
 def _item_fields(obj):
@@ -301,8 +317,22 @@ def judge_run(run, client, cache):
                 return _persist({"correct": False,
                                  "reason": f"{name} sourced from a search/listing page "
                                            f"({src[:60]}) — page-level, not item-level grounding"})
+    else:
+        # r7 — non-threshold task: no numeric bar, but g1 R4 still demands item-level
+        # grounding for any claimed value. Require >=1 item with a same-domain,
+        # non-listing source_url; bare prose / no source / a listing page is
+        # page-level and unverifiable -> WRONG without spending the LLM.
+        target_domain = _domain(run.get("start_url", ""))
+        srcs = _item_sources(collected)
+        if not srcs:
+            return _persist({"correct": False,
+                             "reason": "no source_url on any item — unprovenanced (g1 R4)"})
+        if not any((not target_domain or _domain(s) == target_domain)
+                   and not _is_listing_url(s) for s in srcs):
+            return _persist({"correct": False,
+                             "reason": "only off-domain / search-listing sources — page-level, not item-level"})
 
-    # Numeric checks passed (or none present) -> LLM judges the subjective part.
+    # Gates passed (or none applied) -> LLM judges the subjective part.
     answer = " | ".join(str(c) for c in collected)
     resp = client.chat.completions.create(
         model=JUDGE_MODEL,
