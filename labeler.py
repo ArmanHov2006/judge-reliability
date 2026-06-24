@@ -227,6 +227,7 @@ def main():
             "collected": run.get("collected"),
             "label": "correct" if ans == "c" else "wrong",
             "labeled_by": "human",
+            "gold_rubric_version": GOLD_RUBRIC_VERSION,
         }
         with open(GOLD, "a", encoding="utf-8") as f:
             f.write(json.dumps(rec, ensure_ascii=False) + "\n")
