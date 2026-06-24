@@ -115,6 +115,8 @@ def rejudge_once(run, client):
             src = sources.get(name)
             if not src or (target_domain and scorer._domain(src) != target_domain):
                 return False
+            if scorer._is_listing_url(src):  # r6: item-level grounding, mirrors judge_run
+                return False
     answer = " | ".join(str(c) for c in collected)
     resp = client.chat.completions.create(
         model=scorer.JUDGE_MODEL,

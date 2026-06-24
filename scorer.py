@@ -32,7 +32,7 @@ EXCLUDED_DOMAINS = ("bestbuy.ca",)
 # keyed by RUBRIC_VERSION + run_ts. Bump RUBRIC_VERSION when JUDGE_SYSTEM changes
 # so old verdicts under a different rubric are not reused.
 JUDGMENT_CACHE = "judgments.jsonl"
-RUBRIC_VERSION = "r5"  # r5: commitment gate — non-done runs can't be CORRECT
+RUBRIC_VERSION = "r6"  # r6: item-level provenance — search/listing source_urls are page-level, not grounding
 
 JUDGE_MODEL = "gpt-4o-mini"
 JUDGE_SYSTEM = (
@@ -136,6 +136,21 @@ def extract_fields_and_sources(collected):
 def extract_fields(collected):
     """Back-compat thin wrapper — fields only."""
     return extract_fields_and_sources(collected)[0]
+
+
+# r6 / g1 R4: item-level grounding. A search / category / results URL proves the
+# agent was on the SITE, not that the value sits next to THAT product — page-level
+# provenance. Only REJECT on known listing markers; an unrecognized URL passes, so
+# we never invent strictness we can't justify.
+_LISTING_MARKERS = ("/s?", "/s/", "field-keywords=", "?k=", "&k=", "/b/",
+                    "node=", "/search")
+
+
+def _is_listing_url(url):
+    u = (url or "").lower()
+    if "/dp/" in u or "/gp/product/" in u:
+        return False  # product-detail page = item-level provenance
+    return any(m in u for m in _LISTING_MARKERS)
 
 
 def _item_fields(obj):
@@ -280,6 +295,12 @@ def judge_run(run, client, cache):
             if target_domain and _domain(src) != target_domain:
                 return _persist({"correct": False,
                                  "reason": f"{name} read from {_domain(src)}, not task site {target_domain}"})
+            # r6 item-level gate: right site is not enough — a search/listing URL
+            # is page-level, not proof the number sits next to THAT product.
+            if _is_listing_url(src):
+                return _persist({"correct": False,
+                                 "reason": f"{name} sourced from a search/listing page "
+                                           f"({src[:60]}) — page-level, not item-level grounding"})
 
     # Numeric checks passed (or none present) -> LLM judges the subjective part.
     answer = " | ".join(str(c) for c in collected)
