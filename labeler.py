@@ -33,6 +33,11 @@ RUNS = "runs.jsonl"
 GOLD = "gold.jsonl"
 SEED = 42  # deterministic sample order — same 20 runs every fresh run
 
+# The hand-rubric you grade against. Stamped onto every label so a future g2
+# re-label can't be silently mixed into a g1 gold (parallels run code_version).
+GOLD_RUBRIC = "GOLD_RUBRIC.md"
+GOLD_RUBRIC_VERSION = "g1"
+
 # Keep consistent with scorer.py: these fixtures are unreachable from Armenia,
 # not agent failures, so they are not labelable signal either.
 EXCLUDED_DOMAINS = ("bestbuy.ca",)
@@ -189,6 +194,8 @@ def main():
         print(f"Nothing left to label{vtag}. {GOLD} has {len(done_keys)} labels.")
         return
 
+    print(f"Rubric: {GOLD_RUBRIC} ({GOLD_RUBRIC_VERSION}). "
+          "P0 pre-pass FIRST: [s]kip non-agent faults + near-dups, THEN run R1..R7.")
     print(f"{GOLD}: {len(done_keys)} existing labels. "
           f"{len(pool)} unlabeled in pool{vtag} -- labeling up to {len(batch)} now.")
 
