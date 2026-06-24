@@ -90,10 +90,18 @@ Q: `collected` must hold exactly ONE item? A multi-item dump → WRONG even if o
 item qualifies? (Agent v10 enforces this; state YOUR rule so the judge is measurable.)
 RULING: needs to be returned only 1 item at the end if not explicitly said return few
 
-**R7 — Report completeness.**
-Goal asks name + price + rating + reviews. Q: If a non-threshold field is missing
-(e.g. price absent, thresholds met) → WRONG, or only the threshold fields decide?
-RULING: if price is specified then yes it missing means it is wrong
+**R7 — Report completeness (goal-driven + identity anchor).**  ← rewritten 2026-06-24
+Required fields are NOT a fixed schema. Required =
+  (a) **every field the goal explicitly names** (amazon names name+price+rating+reviews;
+      another goal may name only price), PLUS
+  (b) **a minimal identity anchor** that makes the values verifiable — for a product
+      task that's the **product name**; for a non-product task (e.g. "today's CBC
+      headline") it's the answer text itself.
+Why (b) is mandatory even when unasked: **R4 grounding can't be checked without
+knowing WHICH item** — a bare price names no product, so it's unfalsifiable → WRONG.
+Extra fields the goal did NOT ask for are fine; never penalize them.
+RULING: missing any goal-named field → WRONG. Missing the identity anchor (a nameless
+price) → WRONG. Extra unasked fields → ignore, not a fault.
 
 **R8 — SKIP triggers.**  → MOVED UP to **P0** per D1 (dedup must precede merit rules).
 Q: List what sends a run to SKIP (not WRONG): invalid/geo-blocked fixture?
