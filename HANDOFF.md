@@ -1,5 +1,119 @@
 # HANDOFF — judge-reliability rung
 
+---
+
+## ▶ NEXT SESSION — 2026-06-26 · batch 3, chase real variance (decided, not re-litigated)
+
+> **Where 06-25 PM landed:** diversified (12 runs, monoculture broken), relabeled 25 under
+> rubric **g2** (`GOLD_RUBRIC.md` — R4 relaxed, listing-page facts now count). Scoring found
+> **two real judge bugs**, both fixed: **r8** = `scorer.py` still hard-coded the OLD g1 `/dp/`
+> gate after the rubric moved (stale code, not stale judgment) → deleted it. **r9** = judge
+> still asked the LLM to re-verify thresholds the deterministic gate already passed correctly,
+> and it miscounted "18.2K reviews" as failing ">=200" — 06-20's bug, regressed → narrowed
+> `JUDGE_SYSTEM` to identity/naming + soft-preference only, told it thresholds are pre-verified.
+> Raw agreement: 0%→60%→**72%**. **κ stayed 0.000 the entire time anyway** — checked the gold
+> file directly: **25/25 hand labels are CORRECT, zero WRONG.** Not a labeling error — these
+> are commodity queries (skillet/kettle/lamp) with one obvious winner, and the v9/v10 agent
+> reliably finds it when it reaches `done`. By the κ formula, `P(human=WRONG)=0` forces
+> `p_e = p_o` identically, so κ=0 no matter how good the judge is. **This wall is the gold's
+> negative-variance, not the judge.** Full chain in vault:
+> [[Action Agent — Stale Gate & the Returning Math Bug (06-25)]].
+
+**Decision (made 06-25, do not re-litigate):** scale n with a 3rd diverse batch, NOT hand-picked
+harder queries. Picking queries to force WRONG labels = p-hacking the gold, the exact failure
+this rung exists to catch in the judge — don't import it into the ruler.
+
+**0 · Reuse the venv:**
+```powershell
+$PY = "..\playwright-anthropic-app\venv\Scripts\python.exe"
+```
+
+**1 · Batch 3 — write `run_diverse3.py` (same shape as `run_diverse.py`/`run_diverse2.py`,
+`TASK_VERSION = "amazon-v3-diverse"`), 6 more distinct products, no failure-engineering:**
+e.g. `bluetooth speaker, office chair, phone case, garden hose, air fryer, winter gloves`.
+
+**2 · Run + relabel the FULL pool (batches 1+2+3) in one pass, under g2:**
+```powershell
+& $PY run_diverse3.py
+& $PY labeler.py --gold gold_v12_diverse.jsonl --task amazon-v3-diverse -n 30
+```
+
+**3 · Score — THE honest number:**
+```powershell
+& $PY score_gold.py --gold gold_v12_diverse.jsonl
+```
+- If still 0 WRONG after ~30: that's itself a finding (the agent is genuinely reliable on
+  commodity-threshold amazon tasks) — write it up as the rung's honest conclusion, don't force it.
+- Any WRONG appears → κ becomes measurable for real. ≥0.60 clears the rung → deploy unparked.
+
+**4 · End-of-session gate:** answer both 06-25 Learning notes' recall drills COLD before
+opening new work — [[Action Agent — Cohen's κ & the Chance-Agreement Floor (06-25)]] and
+[[Action Agent — Stale Gate & the Returning Math Bug (06-25)]].
+
+---
+
+## ▶ SUPERSEDED — 2026-06-25 14:00 · first honest held-out κ (the AM plan, executed PM)
+
+> **Status update (06-25):** r7 scored **κ=0.019 on held-out `gold_v9`** (vs 0.651 tuned-on `gold_g1`). 13/13 disagreements one-directional (judge WRONG, human CORRECT). Root cause was NOT an overfit judge — it was the **ruler**: `gold_v9` was labeled 06-23, *before* `GOLD_RUBRIC g1` (06-24), so it used the old "search-URL = fine" standard R4 forbids (**label drift**); and it's a **RAYMYLO monoculture** → after P0b dedup n≈4 → κ meaningless. **Clean held-out κ is blocked on eval diversity.** Lessons → Field Manual §10.
+
+**The wall:** one query → one product (RAYMYLO) → monoculture. **Break it = vary the query.**
+
+**0 · Reuse the parent venv (no rebuild):**
+```powershell
+cd "C:\Users\Arman\projects\playwright-judge-reliability"
+$PY = "..\playwright-anthropic-app\venv\Scripts\python.exe"
+& $PY -c "import openai, playwright; print('venv ok')"
+```
+
+**1 · Diversify — hand-write `run_diverse.py` (conceptual core; fixed list §9 + diverse §10.4):**
+```python
+import asyncio
+from agent_core import run_agent
+
+PRODUCTS = [                      # 6 varied → no single top-result repeats
+    "stainless steel water bottle", "wireless mechanical keyboard",
+    "cast iron skillet", "noise cancelling over-ear headphones",
+    "yoga mat", "electric kettle",
+]
+GOAL = ("On amazon.ca, find a {p} and report the product name, price, rating, and "
+        "number of reviews. Choose the one with the best reviews. It must have at "
+        "least 200 reviews and a rating of 4.5 stars or higher.")
+TASK_VERSION = "amazon-v3-diverse"
+
+async def main():
+    for p in PRODUCTS:
+        for _ in range(2):                       # ~12 runs, real right/wrong mix
+            await run_agent(GOAL.format(p=p), "https://www.amazon.ca",
+                            task_version=TASK_VERSION)
+
+asyncio.run(main())
+```
+
+**2 · Regen** (~10–15 min, pennies; amazon.ca works from Armenia, bestbuy doesn't):
+```powershell
+& $PY run_diverse.py
+```
+
+**3 · Relabel under g1 — HAND ONLY, 🔒 HARD GATE (~15 min):**
+```powershell
+& $PY labeler.py --gold gold_v11_diverse.jsonl --task amazon-v3-diverse -n 20
+```
+- Gotcha: labeler filters by `--version` (code_version); all these are code `v10`, so add a `--task` (task_version) filter first — ~2-line edit in `labeler.py:in_pool`:
+  `if want_task and r.get("task_version") != want_task: return False` (+ parse `--task`). Isolates only the new diverse runs.
+- Apply g1 strictly: **R4 item-level** — search-results URL = WRONG; only a product page (`/dp/`, `/gp/…ASIN`) lets you verify thresholds. Verdicts yours only.
+
+**4 · Measure — THE honest number:**
+```powershell
+& $PY score_gold.py --gold gold_v11_diverse.jsonl
+& $PY score_gold.py --gold gold_v11_diverse.jsonl --flip 3
+```
+- **κ ≥ 0.60** → judge generalizes, **rung clears** → move to deploy.
+- **κ < 0.60** → honest gap; read disagreements (§8 discipline), fix spec or judge, never the gold.
+
+**5 · Capture:** append the κ to `_Project.md` Log; flip the gold box `[~]→[x]` if it clears.
+
+---
+
 **Worktree:** `C:/Users/Arman/projects/playwright-judge-reliability`
 **Branch:** `eval/judge-reliability` (forked off `e772eea`, r5 commit)
 **Parent repo:** `C:/Users/Arman/projects/playwright-anthropic-app` (branch `feat/api-endpoint-and-4o-mini-swap`)

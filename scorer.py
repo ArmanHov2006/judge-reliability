@@ -32,7 +32,17 @@ EXCLUDED_DOMAINS = ("bestbuy.ca",)
 # keyed by RUBRIC_VERSION + run_ts. Bump RUBRIC_VERSION when JUDGE_SYSTEM changes
 # so old verdicts under a different rubric are not reused.
 JUDGMENT_CACHE = "judgments.jsonl"
-RUBRIC_VERSION = "r7"  # r7: item-level provenance extended to non-threshold tasks (r6 covered threshold tasks only)
+RUBRIC_VERSION = "r9"  # r8 (2026-06-25): dropped the listing-URL rejection (r6/r7 item-level
+                        # gate) to match GOLD_RUBRIC.md g2 — value_on_page/ungrounded_fields
+                        # (agent_core.py) already verifies the number sits in the page text at
+                        # capture; requiring a /dp/ URL on top of that was gold-plating.
+                        # r9 (2026-06-25): "judge can't do math" regressed — the deterministic
+                        # gate already verifies thresholds correctly, but JUDGE_SYSTEM still
+                        # asked the LLM to re-verify them in prose, and it miscounted abbreviated
+                        # counts ("18.2K reviews... does not meet 200") despite an explicit
+                        # K/M-parsing rule in the old prompt. Fix: tell the LLM thresholds are
+                        # ALREADY verified, narrow its job to identity/naming + soft preference
+                        # only — stop asking an LLM to redo arithmetic code already nailed.
 
 # Regression gate: the honest CORRECT% floor. Re-locked 2026-06-24 under judge r7
 # (gold agreement 96.7%, Cohen's kappa 0.651). The old 18.5% was the LENIENT
@@ -43,20 +53,19 @@ GATE_TOLERANCE   = 1.0   # pp cushion for run-to-run wobble; one flaky run won't
 
 JUDGE_MODEL = "gpt-4o-mini"
 JUDGE_SYSTEM = (
-    "You are a STRICT evaluator of a web agent's answer. You are given the TASK "
-    "the agent was set, and the ANSWER the agent collected. Decide whether the "
-    "answer satisfies the task's HARD requirements.\n\n"
-    "Be strict and evidence-based:\n"
-    "- If the task requires a numeric threshold (e.g. >=200 reviews, >=4.5 stars), "
-    "the answer must contain EXPLICIT evidence meeting it. Missing evidence = NOT "
-    "correct, even if a price is present. Absence of proof is failure.\n"
-    "- A bare price with no review/rating evidence does NOT satisfy a task that "
-    "demands review/rating thresholds.\n"
+    "You are evaluating a web agent's answer. You are given the TASK the agent was "
+    "set, and the ANSWER the agent collected. IMPORTANT: any numeric threshold in "
+    "the TASK (e.g. >=200 reviews, >=4.5 stars) has ALREADY been verified by exact "
+    "arithmetic before this answer reached you — do NOT re-check, re-parse, or "
+    "second-guess any number. Assume every numeric threshold the TASK names is "
+    "satisfied. Your job is ONLY the parts arithmetic can't check:\n\n"
+    "- Does the answer name a single, real, identifiable item (not a vague or "
+    "missing identity, not multiple items dumped together)?\n"
     "- Treat a SOFT preference (e.g. 'choose the one with the best reviews') as "
-    "satisfied as long as the returned item meets the hard thresholds. Do NOT require "
-    "proof that it is the single best-reviewed option that exists.\n"
-    "- Interpret abbreviated counts before comparing: '16.7K' = 16700, '4.2K' = 4200, "
-    "'1.2M' = 1200000. So '16.7K reviews' satisfies '>=200 reviews'.\n"
+    "satisfied as long as an item is named — do NOT require proof it's the single "
+    "best-reviewed option that exists.\n"
+    "- Does the answer actually address what the TASK asked, with no fabricated or "
+    "irrelevant claims?\n"
     'Respond ONLY with JSON: {"correct": true|false, "reason": "<one sentence>"}.'
 )
 
@@ -318,26 +327,19 @@ def judge_run(run, client, cache):
             if target_domain and _domain(src) != target_domain:
                 return _persist({"correct": False,
                                  "reason": f"{name} read from {_domain(src)}, not task site {target_domain}"})
-            # r6 item-level gate: right site is not enough — a search/listing URL
-            # is page-level, not proof the number sits next to THAT product.
-            if _is_listing_url(src):
-                return _persist({"correct": False,
-                                 "reason": f"{name} sourced from a search/listing page "
-                                           f"({src[:60]}) — page-level, not item-level grounding"})
+            # r8 (g2): listing URL no longer auto-rejected — value_on_page already
+            # confirmed this number is on the page at capture time (agent_core.py).
     else:
-        # r7 — non-threshold task: no numeric bar, but g1 R4 still demands item-level
-        # grounding for any claimed value. Require >=1 item with a same-domain,
-        # non-listing source_url; bare prose / no source / a listing page is
-        # page-level and unverifiable -> WRONG without spending the LLM.
+        # r8 (g2): non-threshold task — same-domain source_url is enough; the
+        # listing-vs-product-page distinction is no longer required (see above).
         target_domain = _domain(run.get("start_url", ""))
         srcs = _item_sources(collected)
         if not srcs:
             return _persist({"correct": False,
-                             "reason": "no source_url on any item — unprovenanced (g1 R4)"})
-        if not any((not target_domain or _domain(s) == target_domain)
-                   and not _is_listing_url(s) for s in srcs):
+                             "reason": "no source_url on any item — unprovenanced"})
+        if not any(not target_domain or _domain(s) == target_domain for s in srcs):
             return _persist({"correct": False,
-                             "reason": "only off-domain / search-listing sources — page-level, not item-level"})
+                             "reason": "no item sourced from the task's own site"})
 
     # Gates passed (or none applied) -> LLM judges the subjective part.
     answer = " | ".join(str(c) for c in collected)

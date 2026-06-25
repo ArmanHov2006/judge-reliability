@@ -278,3 +278,222 @@
 {"run_ts": "r5:2026-06-23T11:00:38.580322+00:00", "correct": true, "reason": "The product meets the hard requirements with a rating of 4.7 stars and 16.7K reviews."}
 {"run_ts": "r5:2026-06-23T10:27:57.803246+00:00", "correct": false, "reason": "rating 4.2 < required 4.5"}
 {"run_ts": "r5:2026-06-23T10:44:49.480086+00:00", "correct": true, "reason": "The product meets the requirements with a rating of 4.7 stars and 16.7K reviews, exceeding the thresholds."}
+{"run_ts": "r5:2026-06-23T11:34:28.341346+00:00", "correct": true, "reason": "The product meets the hard requirements with a rating of 4.7 stars and 16.7K reviews."}
+{"run_ts": "r5:2026-06-23T11:32:08.536625+00:00", "correct": true, "reason": "The product meets the hard requirements with a rating of 4.7 stars and 16.7K reviews."}
+{"run_ts": "r5:2026-06-23T11:35:53.717287+00:00", "correct": true, "reason": "The product meets the hard requirements with a rating of 4.6 stars and 1,381 reviews."}
+{"run_ts": "r6:2026-06-23T11:34:28.341346+00:00", "correct": false, "reason": "review_count sourced from a search/listing page (https://www.amazon.ca/s?k=stainless+steel+water+bottle&ref=n) \u2014 page-level, not item-level grounding"}
+{"run_ts": "r6:2026-06-23T10:45:07.306965+00:00", "correct": false, "reason": "review_count sourced from a search/listing page (https://www.amazon.ca/s/ref=nb_sb_noss?url=search-alias%3Dap) \u2014 page-level, not item-level grounding"}
+{"run_ts": "r6:2026-06-21T02:49:34.839836+00:00", "correct": false, "reason": "no review_count evidence for >=200 threshold"}
+{"run_ts": "r6:2026-06-21T02:47:41.633773+00:00", "correct": false, "reason": "no review_count evidence for >=200 threshold"}
+{"run_ts": "r6:2026-06-20 10:32:49", "correct": true, "reason": "The answer provides the price of a cordless drill as requested."}
+{"run_ts": "r6:2026-06-23T10:44:31.254954+00:00", "correct": false, "reason": "review_count sourced from a search/listing page (https://www.amazon.ca/s?k=stainless+steel+water+bottle&ref=n) \u2014 page-level, not item-level grounding"}
+{"run_ts": "r6:2026-06-23T11:05:41.827835+00:00", "correct": false, "reason": "review_count sourced from a search/listing page (https://www.amazon.ca/s?k=stainless+steel+water+bottle&ref=n) \u2014 page-level, not item-level grounding"}
+{"run_ts": "r6:2026-06-21T02:50:59.493088+00:00", "correct": false, "reason": "no review_count evidence for >=200 threshold"}
+{"run_ts": "r6:2026-06-20T11:50:27.106406+00:00", "correct": false, "reason": "no review_count evidence for >=200 threshold"}
+{"run_ts": "r6:2026-06-23T10:45:45.762309+00:00", "correct": false, "reason": "review_count sourced from a search/listing page (https://www.amazon.ca/s?k=stainless+steel+water+bottle&ref=n) \u2014 page-level, not item-level grounding"}
+{"run_ts": "r6:2026-06-20T11:25:31.393421+00:00", "correct": false, "reason": "no review_count evidence for >=200 threshold"}
+{"run_ts": "r6:2026-06-21T06:48:13.947118+00:00", "correct": false, "reason": "review_count=350 has no source_url \u2014 unprovenanced"}
+{"run_ts": "r6:2026-06-21T02:50:32.488558+00:00", "correct": false, "reason": "no review_count evidence for >=200 threshold"}
+{"run_ts": "r6:2026-06-20T13:21:45.249722+00:00", "correct": false, "reason": "review_count=117500 has no source_url \u2014 unprovenanced"}
+{"run_ts": "r6:2026-06-20T13:17:43.060298+00:00", "correct": false, "reason": "review_count=200 has no source_url \u2014 unprovenanced"}
+{"run_ts": "r6:2026-06-23T10:59:48.016072+00:00", "correct": false, "reason": "review_count sourced from a search/listing page (https://www.amazon.ca/s?k=stainless+steel+water+bottle&ref=n) \u2014 page-level, not item-level grounding"}
+{"run_ts": "r6:2026-06-21T02:23:38.889551+00:00", "correct": true, "reason": "The answer provides the price of a cordless drill as requested."}
+{"run_ts": "r6:2026-06-23T10:44:07.835019+00:00", "correct": false, "reason": "review_count sourced from a search/listing page (https://www.amazon.ca/s?k=stainless+steel+water+bottle&ref=n) \u2014 page-level, not item-level grounding"}
+{"run_ts": "r6:2026-06-23T10:27:57.803246+00:00", "correct": false, "reason": "review_count sourced from a search/listing page (https://www.amazon.ca/s?k=stainless+steel+water+bottle&ref=n) \u2014 page-level, not item-level grounding"}
+{"run_ts": "r6:2026-06-23T11:32:08.536625+00:00", "correct": false, "reason": "review_count sourced from a search/listing page (https://www.amazon.ca/s?k=stainless+steel+water+bottle&ref=n) \u2014 page-level, not item-level grounding"}
+{"run_ts": "r6:2026-06-20T13:20:04.337880+00:00", "correct": false, "reason": "review_count 62 < required 200"}
+{"run_ts": "r6:2026-06-21T02:16:43.069266+00:00", "correct": true, "reason": "The product is a black running shoe and is priced under CAD $100."}
+{"run_ts": "r6:2026-06-20T11:28:49.730274+00:00", "correct": false, "reason": "no review_count evidence for >=200 threshold"}
+{"run_ts": "r6:2026-06-22T07:06:05.099127+00:00", "correct": false, "reason": "review_count sourced from a search/listing page (https://www.amazon.ca/sporting-goods/b/?ie=UTF8&node=2242989) \u2014 page-level, not item-level grounding"}
+{"run_ts": "r6:2026-06-22T07:10:08.888882+00:00", "correct": false, "reason": "review_count sourced from a search/listing page (https://www.amazon.ca/s/ref=nb_sb_noss?url=search-alias%3Dap) \u2014 page-level, not item-level grounding"}
+{"run_ts": "r6:2026-06-23T10:58:10.933968+00:00", "correct": true, "reason": "The answer provides the top headline from cbc.ca/news."}
+{"run_ts": "r6:2026-06-23T11:35:53.717287+00:00", "correct": true, "reason": "The product meets the requirements with a rating of 4.6 stars, 1,381 reviews, and a price of $17.49."}
+{"run_ts": "r6:2026-06-22T07:08:14.467594+00:00", "correct": false, "reason": "review_count sourced from a search/listing page (https://www.amazon.ca/s?k=stainless+steel+water+bottle&ref=n) \u2014 page-level, not item-level grounding"}
+{"run_ts": "r6:2026-06-21T02:24:47.054393+00:00", "correct": false, "reason": "The answer does not provide explicit evidence of reviews or ratings, which are required to satisfy the task."}
+{"run_ts": "r6:2026-06-23T11:06:07.426678+00:00", "correct": false, "reason": "review_count sourced from a search/listing page (https://www.amazon.ca/s/ref=nb_sb_noss?url=search-alias%3Dap) \u2014 page-level, not item-level grounding"}
+{"run_ts": "r7:2026-06-23T11:34:28.341346+00:00", "correct": false, "reason": "review_count sourced from a search/listing page (https://www.amazon.ca/s?k=stainless+steel+water+bottle&ref=n) \u2014 page-level, not item-level grounding"}
+{"run_ts": "r7:2026-06-23T10:45:07.306965+00:00", "correct": false, "reason": "review_count sourced from a search/listing page (https://www.amazon.ca/s/ref=nb_sb_noss?url=search-alias%3Dap) \u2014 page-level, not item-level grounding"}
+{"run_ts": "r7:2026-06-21T02:49:34.839836+00:00", "correct": false, "reason": "no review_count evidence for >=200 threshold"}
+{"run_ts": "r7:2026-06-21T02:47:41.633773+00:00", "correct": false, "reason": "no review_count evidence for >=200 threshold"}
+{"run_ts": "r7:2026-06-20 10:32:49", "correct": false, "reason": "no source_url on any item \u2014 unprovenanced (g1 R4)"}
+{"run_ts": "r7:2026-06-23T10:44:31.254954+00:00", "correct": false, "reason": "review_count sourced from a search/listing page (https://www.amazon.ca/s?k=stainless+steel+water+bottle&ref=n) \u2014 page-level, not item-level grounding"}
+{"run_ts": "r7:2026-06-23T11:05:41.827835+00:00", "correct": false, "reason": "review_count sourced from a search/listing page (https://www.amazon.ca/s?k=stainless+steel+water+bottle&ref=n) \u2014 page-level, not item-level grounding"}
+{"run_ts": "r7:2026-06-21T02:50:59.493088+00:00", "correct": false, "reason": "no review_count evidence for >=200 threshold"}
+{"run_ts": "r7:2026-06-20T11:50:27.106406+00:00", "correct": false, "reason": "no review_count evidence for >=200 threshold"}
+{"run_ts": "r7:2026-06-23T10:45:45.762309+00:00", "correct": false, "reason": "review_count sourced from a search/listing page (https://www.amazon.ca/s?k=stainless+steel+water+bottle&ref=n) \u2014 page-level, not item-level grounding"}
+{"run_ts": "r7:2026-06-20T11:25:31.393421+00:00", "correct": false, "reason": "no review_count evidence for >=200 threshold"}
+{"run_ts": "r7:2026-06-21T06:48:13.947118+00:00", "correct": false, "reason": "review_count=350 has no source_url \u2014 unprovenanced"}
+{"run_ts": "r7:2026-06-21T02:50:32.488558+00:00", "correct": false, "reason": "no review_count evidence for >=200 threshold"}
+{"run_ts": "r7:2026-06-20T13:21:45.249722+00:00", "correct": false, "reason": "review_count=117500 has no source_url \u2014 unprovenanced"}
+{"run_ts": "r7:2026-06-20T13:17:43.060298+00:00", "correct": false, "reason": "review_count=200 has no source_url \u2014 unprovenanced"}
+{"run_ts": "r7:2026-06-23T10:59:48.016072+00:00", "correct": false, "reason": "review_count sourced from a search/listing page (https://www.amazon.ca/s?k=stainless+steel+water+bottle&ref=n) \u2014 page-level, not item-level grounding"}
+{"run_ts": "r7:2026-06-21T02:23:38.889551+00:00", "correct": false, "reason": "no source_url on any item \u2014 unprovenanced (g1 R4)"}
+{"run_ts": "r7:2026-06-23T10:44:07.835019+00:00", "correct": false, "reason": "review_count sourced from a search/listing page (https://www.amazon.ca/s?k=stainless+steel+water+bottle&ref=n) \u2014 page-level, not item-level grounding"}
+{"run_ts": "r7:2026-06-23T10:27:57.803246+00:00", "correct": false, "reason": "review_count sourced from a search/listing page (https://www.amazon.ca/s?k=stainless+steel+water+bottle&ref=n) \u2014 page-level, not item-level grounding"}
+{"run_ts": "r7:2026-06-23T11:32:08.536625+00:00", "correct": false, "reason": "review_count sourced from a search/listing page (https://www.amazon.ca/s?k=stainless+steel+water+bottle&ref=n) \u2014 page-level, not item-level grounding"}
+{"run_ts": "r7:2026-06-20T13:20:04.337880+00:00", "correct": false, "reason": "review_count 62 < required 200"}
+{"run_ts": "r7:2026-06-21T02:16:43.069266+00:00", "correct": false, "reason": "no source_url on any item \u2014 unprovenanced (g1 R4)"}
+{"run_ts": "r7:2026-06-20T11:28:49.730274+00:00", "correct": false, "reason": "no review_count evidence for >=200 threshold"}
+{"run_ts": "r7:2026-06-22T07:06:05.099127+00:00", "correct": false, "reason": "review_count sourced from a search/listing page (https://www.amazon.ca/sporting-goods/b/?ie=UTF8&node=2242989) \u2014 page-level, not item-level grounding"}
+{"run_ts": "r7:2026-06-22T07:10:08.888882+00:00", "correct": false, "reason": "review_count sourced from a search/listing page (https://www.amazon.ca/s/ref=nb_sb_noss?url=search-alias%3Dap) \u2014 page-level, not item-level grounding"}
+{"run_ts": "r7:2026-06-23T10:58:10.933968+00:00", "correct": true, "reason": "The answer provides the top headline from cbc.ca/news."}
+{"run_ts": "r7:2026-06-23T11:35:53.717287+00:00", "correct": true, "reason": "The product meets the requirements with a rating of 4.6 stars, 1,381 reviews, and a price of $17.49."}
+{"run_ts": "r7:2026-06-22T07:08:14.467594+00:00", "correct": false, "reason": "review_count sourced from a search/listing page (https://www.amazon.ca/s?k=stainless+steel+water+bottle&ref=n) \u2014 page-level, not item-level grounding"}
+{"run_ts": "r7:2026-06-21T02:24:47.054393+00:00", "correct": false, "reason": "no source_url on any item \u2014 unprovenanced (g1 R4)"}
+{"run_ts": "r7:2026-06-23T11:06:07.426678+00:00", "correct": false, "reason": "review_count sourced from a search/listing page (https://www.amazon.ca/s/ref=nb_sb_noss?url=search-alias%3Dap) \u2014 page-level, not item-level grounding"}
+{"run_ts": "r7:2026-06-20T13:23:47.725991+00:00", "correct": false, "reason": "review_count=117500 has no source_url \u2014 unprovenanced"}
+{"run_ts": "r7:2026-06-20T11:10:28.252114+00:00", "correct": false, "reason": "no review_count evidence for >=200 threshold"}
+{"run_ts": "r7:2026-06-19 12:00:07", "correct": false, "reason": "no source_url on any item \u2014 unprovenanced (g1 R4)"}
+{"run_ts": "r7:2026-06-20T11:26:29.955704+00:00", "correct": false, "reason": "no review_count evidence for >=200 threshold"}
+{"run_ts": "r7:2026-06-19 12:03:03", "correct": false, "reason": "no source_url on any item \u2014 unprovenanced (g1 R4)"}
+{"run_ts": "r7:2026-06-21T02:48:45.162595+00:00", "correct": false, "reason": "review_count=16700 has no source_url \u2014 unprovenanced"}
+{"run_ts": "r7:2026-06-23T09:46:32.045372+00:00", "correct": false, "reason": "review_count sourced from a search/listing page (https://www.amazon.ca/s?k=stainless+steel+water+bottle&ref=n) \u2014 page-level, not item-level grounding"}
+{"run_ts": "r7:2026-06-21T02:48:12.830324+00:00", "correct": false, "reason": "no review_count evidence for >=200 threshold"}
+{"run_ts": "r7:2026-06-19 12:10:53", "correct": false, "reason": "no source_url on any item \u2014 unprovenanced (g1 R4)"}
+{"run_ts": "r7:2026-06-21T06:49:17.159783+00:00", "correct": false, "reason": "review_count=16700 has no source_url \u2014 unprovenanced"}
+{"run_ts": "r7:2026-06-20T11:39:46.123588+00:00", "correct": false, "reason": "no review_count evidence for >=200 threshold"}
+{"run_ts": "r7:2026-06-21T02:14:38.526654+00:00", "correct": false, "reason": "no source_url on any item \u2014 unprovenanced (g1 R4)"}
+{"run_ts": "r7:2026-06-20T11:41:26.966404+00:00", "correct": false, "reason": "no review_count evidence for >=200 threshold"}
+{"run_ts": "r7:2026-06-21T06:51:48.887745+00:00", "correct": false, "reason": "review_count=16700 has no source_url \u2014 unprovenanced"}
+{"run_ts": "r7:2026-06-21T06:52:46.662064+00:00", "correct": false, "reason": "review_count=16700 has no source_url \u2014 unprovenanced"}
+{"run_ts": "r7:2026-06-20T11:46:38.999579+00:00", "correct": false, "reason": "no review_count evidence for >=200 threshold"}
+{"run_ts": "r7:2026-06-19 11:53:40", "correct": false, "reason": "no source_url on any item \u2014 unprovenanced (g1 R4)"}
+{"run_ts": "r7:2026-06-19 11:55:23", "correct": false, "reason": "no source_url on any item \u2014 unprovenanced (g1 R4)"}
+{"run_ts": "r7:2026-06-19 11:57:36", "correct": false, "reason": "no source_url on any item \u2014 unprovenanced (g1 R4)"}
+{"run_ts": "r7:2026-06-19 12:12:57", "correct": false, "reason": "no answer collected"}
+{"run_ts": "r7:2026-06-19 12:14:13", "correct": false, "reason": "no answer collected"}
+{"run_ts": "r7:2026-06-20 10:23:30", "correct": false, "reason": "no review_count evidence for >=200 threshold"}
+{"run_ts": "r7:2026-06-20 10:24:11", "correct": false, "reason": "no review_count evidence for >=200 threshold"}
+{"run_ts": "r7:2026-06-20T11:37:58.586961+00:00", "correct": false, "reason": "no committed pick (outcome=stuck)"}
+{"run_ts": "r7:2026-06-20T11:43:14.771089+00:00", "correct": false, "reason": "no committed pick (outcome=max_turns)"}
+{"run_ts": "r7:2026-06-20T11:48:57.440889+00:00", "correct": false, "reason": "no review_count evidence for >=200 threshold"}
+{"run_ts": "r7:2026-06-20T11:53:07.500252+00:00", "correct": false, "reason": "no committed pick (outcome=stuck)"}
+{"run_ts": "r7:2026-06-20T11:55:49.952995+00:00", "correct": false, "reason": "no review_count evidence for >=200 threshold"}
+{"run_ts": "r7:2026-06-20T11:56:42.165515+00:00", "correct": false, "reason": "no committed pick (outcome=stuck)"}
+{"run_ts": "r7:2026-06-20T12:40:55.471531+00:00", "correct": false, "reason": "no committed pick (outcome=crashed)"}
+{"run_ts": "r7:2026-06-20T12:44:03.342526+00:00", "correct": false, "reason": "no committed pick (outcome=stuck)"}
+{"run_ts": "r7:2026-06-20T12:47:22.653699+00:00", "correct": false, "reason": "no committed pick (outcome=stuck)"}
+{"run_ts": "r7:2026-06-20T12:49:36.454984+00:00", "correct": false, "reason": "no committed pick (outcome=stuck)"}
+{"run_ts": "r7:2026-06-20T12:50:58.794812+00:00", "correct": false, "reason": "no committed pick (outcome=stuck)"}
+{"run_ts": "r7:2026-06-20T12:53:22.885825+00:00", "correct": false, "reason": "no committed pick (outcome=max_turns)"}
+{"run_ts": "r7:2026-06-20T12:57:49.436323+00:00", "correct": false, "reason": "no committed pick (outcome=stuck)"}
+{"run_ts": "r7:2026-06-20T13:03:22.444608+00:00", "correct": false, "reason": "no committed pick (outcome=stuck)"}
+{"run_ts": "r7:2026-06-20T13:11:29.894886+00:00", "correct": false, "reason": "no committed pick (outcome=stuck)"}
+{"run_ts": "r7:2026-06-20T13:12:52.928999+00:00", "correct": false, "reason": "no committed pick (outcome=stuck)"}
+{"run_ts": "r7:2026-06-20T13:14:15.875379+00:00", "correct": false, "reason": "no review_count evidence for >=200 threshold"}
+{"run_ts": "r7:2026-06-20T13:15:55.431596+00:00", "correct": false, "reason": "no committed pick (outcome=stuck)"}
+{"run_ts": "r7:2026-06-20T13:18:12.523276+00:00", "correct": false, "reason": "no committed pick (outcome=max_turns)"}
+{"run_ts": "r7:2026-06-20T13:20:49.534033+00:00", "correct": false, "reason": "review_count=117500 has no source_url \u2014 unprovenanced"}
+{"run_ts": "r7:2026-06-20T13:22:15.398008+00:00", "correct": false, "reason": "no committed pick (outcome=stuck)"}
+{"run_ts": "r7:2026-06-21T02:11:04.863752+00:00", "correct": false, "reason": "no answer collected"}
+{"run_ts": "r7:2026-06-21T02:13:55.817857+00:00", "correct": false, "reason": "no answer collected"}
+{"run_ts": "r7:2026-06-21T02:18:45.463619+00:00", "correct": false, "reason": "no committed pick (outcome=max_turns)"}
+{"run_ts": "r7:2026-06-21T02:22:06.795234+00:00", "correct": false, "reason": "no committed pick (outcome=stuck)"}
+{"run_ts": "r7:2026-06-21T02:26:31.121559+00:00", "correct": false, "reason": "no committed pick (outcome=stuck)"}
+{"run_ts": "r7:2026-06-21T02:27:19.636813+00:00", "correct": false, "reason": "no committed pick (outcome=stuck)"}
+{"run_ts": "r7:2026-06-21T02:49:12.973555+00:00", "correct": false, "reason": "no review_count evidence for >=200 threshold"}
+{"run_ts": "r7:2026-06-21T02:51:24.549579+00:00", "correct": false, "reason": "no review_count evidence for >=200 threshold"}
+{"run_ts": "r7:2026-06-21T06:50:02.689885+00:00", "correct": false, "reason": "review_count=16700 has no source_url \u2014 unprovenanced"}
+{"run_ts": "r7:2026-06-21T06:51:10.191979+00:00", "correct": false, "reason": "review_count=16700 has no source_url \u2014 unprovenanced"}
+{"run_ts": "r7:2026-06-21T06:53:57.387584+00:00", "correct": false, "reason": "no committed pick (outcome=stuck)"}
+{"run_ts": "r7:2026-06-22T07:08:45.743650+00:00", "correct": false, "reason": "no committed pick (outcome=stuck)"}
+{"run_ts": "r7:2026-06-22T07:09:45.415102+00:00", "correct": false, "reason": "review_count sourced from a search/listing page (https://www.amazon.ca/s?k=stainless+steel+water+bottle&ref=n) \u2014 page-level, not item-level grounding"}
+{"run_ts": "r7:2026-06-22T07:10:34.936562+00:00", "correct": false, "reason": "no committed pick (outcome=stuck)"}
+{"run_ts": "r7:2026-06-23T09:41:51.135398+00:00", "correct": false, "reason": "no answer collected"}
+{"run_ts": "r7:2026-06-23T10:19:56.038591+00:00", "correct": false, "reason": "no answer collected"}
+{"run_ts": "r7:2026-06-23T10:44:49.480086+00:00", "correct": false, "reason": "review_count sourced from a search/listing page (https://www.amazon.ca/s/ref=nb_sb_noss?url=search-alias%3Dap) \u2014 page-level, not item-level grounding"}
+{"run_ts": "r7:2026-06-23T10:46:15.020191+00:00", "correct": false, "reason": "no answer collected"}
+{"run_ts": "r7:2026-06-23T10:48:26.785655+00:00", "correct": true, "reason": "The product meets the hard requirements with a rating of 4.5 stars and 366 reviews."}
+{"run_ts": "r7:2026-06-23T10:49:11.297573+00:00", "correct": false, "reason": "review_count sourced from a search/listing page (https://www.amazon.ca/s?k=stainless+steel+water+bottle&ref=n) \u2014 page-level, not item-level grounding"}
+{"run_ts": "r7:2026-06-23T10:50:16.831359+00:00", "correct": false, "reason": "no committed pick (outcome=max_turns)"}
+{"run_ts": "r7:2026-06-23T10:59:26.924002+00:00", "correct": false, "reason": "review_count sourced from a search/listing page (https://www.amazon.ca/s/ref=nb_sb_noss?url=search-alias%3Dap) \u2014 page-level, not item-level grounding"}
+{"run_ts": "r7:2026-06-23T11:00:38.580322+00:00", "correct": false, "reason": "review_count sourced from a search/listing page (https://www.amazon.ca/s?k=stainless+steel+water+bottle&ref=n) \u2014 page-level, not item-level grounding"}
+{"run_ts": "r7:2026-06-23T11:01:05.700474+00:00", "correct": false, "reason": "no committed pick (outcome=stuck)"}
+{"run_ts": "r7:2026-06-23T11:02:03.727907+00:00", "correct": false, "reason": "review_count sourced from a search/listing page (https://www.amazon.ca/s?k=stainless+steel+water+bottle&ref=n) \u2014 page-level, not item-level grounding"}
+{"run_ts": "r7:2026-06-23T11:03:22.523192+00:00", "correct": false, "reason": "no committed pick (outcome=stuck)"}
+{"run_ts": "r7:2026-06-23T11:04:37.413152+00:00", "correct": false, "reason": "review_count sourced from a search/listing page (https://www.amazon.ca/s?k=stainless+steel+water+bottle&i=kit) \u2014 page-level, not item-level grounding"}
+{"run_ts": "r7:2026-06-23T11:06:38.174192+00:00", "correct": false, "reason": "no answer collected"}
+{"run_ts": "r7:2026-06-23T11:28:27.562520+00:00", "correct": false, "reason": "no answer collected"}
+{"run_ts": "r7:2026-06-23T11:29:45.025348+00:00", "correct": false, "reason": "no answer collected"}
+{"run_ts": "r7:2026-06-23T11:31:37.306149+00:00", "correct": false, "reason": "review_count sourced from a search/listing page (https://www.amazon.ca/s?k=stainless+steel+water+bottle&ref=n) \u2014 page-level, not item-level grounding"}
+{"run_ts": "r7:2026-06-23T11:32:30.940162+00:00", "correct": false, "reason": "no answer collected"}
+{"run_ts": "r7:2026-06-23T11:33:42.732488+00:00", "correct": false, "reason": "review_count sourced from a search/listing page (https://www.amazon.ca/s?k=stainless+steel+water+bottle&ref=n) \u2014 page-level, not item-level grounding"}
+{"run_ts": "r7:2026-06-23T11:35:20.818714+00:00", "correct": false, "reason": "review_count sourced from a search/listing page (https://www.amazon.ca/s?k=stainless+steel+water+bottle&ref=n) \u2014 page-level, not item-level grounding"}
+{"run_ts": "r7:2026-06-23T11:36:28.827623+00:00", "correct": false, "reason": "no committed pick (outcome=max_turns)"}
+{"run_ts": "r7:2026-06-23T11:37:49.388885+00:00", "correct": false, "reason": "no committed pick (outcome=stuck)"}
+{"run_ts": "r7:2026-06-23T11:38:56.840639+00:00", "correct": false, "reason": "review_count sourced from a search/listing page (https://www.amazon.ca/s?k=stainless+steel+water+bottle&ref=n) \u2014 page-level, not item-level grounding"}
+{"run_ts": "r7:2026-06-25T11:09:35.386401+00:00", "correct": false, "reason": "review_count sourced from a search/listing page (https://www.amazon.ca/s?k=cast+iron+skillet&ref=nb_sb_noss) \u2014 page-level, not item-level grounding"}
+{"run_ts": "r7:2026-06-25T11:10:14.245248+00:00", "correct": false, "reason": "review_count sourced from a search/listing page (https://www.amazon.ca/s?k=noise+cancelling+over-ear+headphon) \u2014 page-level, not item-level grounding"}
+{"run_ts": "r7:2026-06-25T11:13:13.720678+00:00", "correct": false, "reason": "review_count sourced from a search/listing page (https://www.amazon.ca/s?k=electric+kettle&ref=nb_sb_noss) \u2014 page-level, not item-level grounding"}
+{"run_ts": "r7:2026-06-25T11:13:37.616265+00:00", "correct": false, "reason": "review_count sourced from a search/listing page (https://www.amazon.ca/s?k=electric+kettle&ref=nb_sb_noss) \u2014 page-level, not item-level grounding"}
+{"run_ts": "r7:2026-06-25T11:08:32.008594+00:00", "correct": false, "reason": "review_count sourced from a search/listing page (https://www.amazon.ca/s?k=cast+iron+skillet&ref=nb_sb_noss) \u2014 page-level, not item-level grounding"}
+{"run_ts": "r7:2026-06-25T11:10:43.626089+00:00", "correct": false, "reason": "review_count sourced from a search/listing page (https://www.amazon.ca/s?k=noise+cancelling+over-ear+headphon) \u2014 page-level, not item-level grounding"}
+{"run_ts": "r7:2026-06-25T11:03:50.559400+00:00", "correct": false, "reason": "review_count sourced from a search/listing page (https://www.amazon.ca/s/ref=nb_sb_noss?url=search-alias%3Dap) \u2014 page-level, not item-level grounding"}
+{"run_ts": "r7:2026-06-25T11:04:45.186096+00:00", "correct": false, "reason": "review_count sourced from a search/listing page (https://www.amazon.ca/s?k=stainless+steel+water+bottle&crid=) \u2014 page-level, not item-level grounding"}
+{"run_ts": "r7:2026-06-25T13:19:51.484525+00:00", "correct": false, "reason": "review_count sourced from a search/listing page (https://www.amazon.ca/s?k=ceramic+frying+pan) \u2014 page-level, not item-level grounding"}
+{"run_ts": "r7:2026-06-25T13:23:38.671714+00:00", "correct": false, "reason": "review_count sourced from a search/listing page (https://www.amazon.ca/s?k=electric+toothbrush&crid=1HQZAE62Z) \u2014 page-level, not item-level grounding"}
+{"run_ts": "r7:2026-06-25T13:16:37.234616+00:00", "correct": false, "reason": "review_count sourced from a search/listing page (https://www.amazon.ca/s?k=LED+desk+lamp&ref=nb_sb_noss) \u2014 page-level, not item-level grounding"}
+{"run_ts": "r7:2026-06-25T13:19:20.111819+00:00", "correct": false, "reason": "review_count sourced from a search/listing page (https://www.amazon.ca/s?k=ceramic+frying+pan&crid=3NLUFQ6FZI) \u2014 page-level, not item-level grounding"}
+{"run_ts": "r7:2026-06-25T13:28:02.114617+00:00", "correct": false, "reason": "review_count sourced from a search/listing page (https://www.amazon.ca/s?k=ceramic+frying+pan) \u2014 page-level, not item-level grounding"}
+{"run_ts": "r7:2026-06-25T13:26:14.996307+00:00", "correct": false, "reason": "review_count sourced from a search/listing page (https://www.amazon.ca/s?k=laptop+backpack&crid=Y1IOW0HYCYHG&) \u2014 page-level, not item-level grounding"}
+{"run_ts": "r7:2026-06-25T13:25:39.388108+00:00", "correct": false, "reason": "review_count sourced from a search/listing page (https://www.amazon.ca/s?k=LED+desk+lamp&crid=2IS6T9GUS1IXX&s) \u2014 page-level, not item-level grounding"}
+{"run_ts": "r7:2026-06-25T13:23:16.703744+00:00", "correct": false, "reason": "review_count sourced from a search/listing page (https://www.amazon.ca/s?k=monitor+stand&ref=nb_sb_noss) \u2014 page-level, not item-level grounding"}
+{"run_ts": "r7:2026-06-25T13:22:47.902277+00:00", "correct": false, "reason": "review_count sourced from a search/listing page (https://www.amazon.ca/s?k=monitor+stand&ref=nb_sb_noss) \u2014 page-level, not item-level grounding"}
+{"run_ts": "r7:2026-06-25T13:14:57.601788+00:00", "correct": false, "reason": "review_count sourced from a search/listing page (https://www.amazon.ca/s?k=monitor+stand&ref=nb_sb_noss) \u2014 page-level, not item-level grounding"}
+{"run_ts": "r7:2026-06-25T13:15:30.952971+00:00", "correct": false, "reason": "review_count sourced from a search/listing page (https://www.amazon.ca/s?k=electric+toothbrush&ref=nb_sb_noss) \u2014 page-level, not item-level grounding"}
+{"run_ts": "r7:2026-06-25T13:24:53.078136+00:00", "correct": false, "reason": "review_count sourced from a search/listing page (https://www.amazon.ca/s/ref=nb_sb_noss?url=search-alias%3Dap) \u2014 page-level, not item-level grounding"}
+{"run_ts": "r7:2026-06-25T13:29:09.645636+00:00", "correct": false, "reason": "review_count sourced from a search/listing page (https://www.amazon.ca/s?k=ceramic+frying+pan&ref=nb_sb_noss) \u2014 page-level, not item-level grounding"}
+{"run_ts": "r7:2026-06-25T13:16:16.599323+00:00", "correct": false, "reason": "review_count sourced from a search/listing page (https://www.amazon.ca/s?k=LED+desk+lamp&ref=nb_sb_noss) \u2014 page-level, not item-level grounding"}
+{"run_ts": "r7:2026-06-25T13:24:15.984511+00:00", "correct": false, "reason": "review_count sourced from a search/listing page (https://www.amazon.ca/s?k=electric+toothbrush&crid=R1S9UN879) \u2014 page-level, not item-level grounding"}
+{"run_ts": "r7:2026-06-25T13:14:28.717194+00:00", "correct": false, "reason": "review_count sourced from a search/listing page (https://www.amazon.ca/s?k=monitor+stand&ref=nb_sb_noss) \u2014 page-level, not item-level grounding"}
+{"run_ts": "r7:2026-06-25T13:15:55.703746+00:00", "correct": false, "reason": "review_count sourced from a search/listing page (https://www.amazon.ca/s?k=electric+toothbrush&ref=nb_sb_noss) \u2014 page-level, not item-level grounding"}
+{"run_ts": "r8:2026-06-25T11:09:35.386401+00:00", "correct": false, "reason": "The product has a rating of 4.5 stars and 130.1K reviews, which meets the requirements, but the answer does not provide explicit evidence that the rating is based on at least 200 reviews."}
+{"run_ts": "r8:2026-06-25T11:10:14.245248+00:00", "correct": false, "reason": "The answer does not meet the requirement of at least 200 reviews, as it only has 18.2K reviews."}
+{"run_ts": "r8:2026-06-25T11:13:13.720678+00:00", "correct": true, "reason": "The product meets the hard requirements with a rating of 4.6 stars and 5.8K reviews."}
+{"run_ts": "r8:2026-06-25T11:13:37.616265+00:00", "correct": true, "reason": "The product meets the hard requirements with a rating of 4.6 stars and 5.8K reviews, exceeding the thresholds."}
+{"run_ts": "r8:2026-06-25T11:08:32.008594+00:00", "correct": false, "reason": "The rating is 4.5 stars, but the review count of 130.1K is not explicitly stated as meeting the requirement of at least 200 reviews."}
+{"run_ts": "r8:2026-06-25T11:10:43.626089+00:00", "correct": false, "reason": "The answer does not meet the requirement of at least 200 reviews, as it only has 18.2K reviews which is sufficient, but it lacks explicit evidence of the rating being 4.5 stars or higher."}
+{"run_ts": "r8:2026-06-25T11:03:50.559400+00:00", "correct": true, "reason": "The product meets the hard requirements with a rating of 4.5 stars and 341 reviews."}
+{"run_ts": "r8:2026-06-25T11:04:45.186096+00:00", "correct": true, "reason": "The product meets the hard requirements with a rating of 4.5 stars and 341 reviews."}
+{"run_ts": "r8:2026-06-25T13:19:51.484525+00:00", "correct": true, "reason": "The answer provides a product with a rating of 4.5 stars and 551 reviews, meeting the required thresholds."}
+{"run_ts": "r8:2026-06-25T13:23:38.671714+00:00", "correct": false, "reason": "The product has a rating of 4.5 stars but does not meet the requirement of having at least 200 reviews, as it has 129.5K reviews."}
+{"run_ts": "r8:2026-06-25T13:16:37.234616+00:00", "correct": true, "reason": "The answer provides a product with a rating of 4.7 stars and 7,842 reviews, both exceeding the required thresholds."}
+{"run_ts": "r8:2026-06-25T13:19:20.111819+00:00", "correct": true, "reason": "The answer provides a product with a rating of 4.5 stars and 551 reviews, meeting the task's requirements."}
+{"run_ts": "r8:2026-06-25T13:28:02.114617+00:00", "correct": true, "reason": "The answer provides a product with a rating of 4.5 stars and 551 reviews, meeting the required thresholds."}
+{"run_ts": "r8:2026-06-25T13:26:14.996307+00:00", "correct": false, "reason": "The answer does not meet the requirement of at least 200 reviews, as it only provides a review count of 102.3K, which is acceptable, but it fails to explicitly state that it meets the threshold."}
+{"run_ts": "r8:2026-06-25T13:25:39.388108+00:00", "correct": true, "reason": "The answer provides a product with a rating of 4.7 stars and 7,842 reviews, both exceeding the required thresholds."}
+{"run_ts": "r8:2026-06-25T13:23:16.703744+00:00", "correct": false, "reason": "The answer does not provide explicit evidence that the product has at least 200 reviews, as '10.5k' is not clearly stated as meeting the threshold."}
+{"run_ts": "r8:2026-06-25T13:22:47.902277+00:00", "correct": false, "reason": "The answer does not provide explicit evidence that the product has at least 200 reviews, as '10.5k' is not clearly stated as meeting the threshold."}
+{"run_ts": "r8:2026-06-25T13:14:57.601788+00:00", "correct": true, "reason": "The product meets the requirements with a rating of 4.6 stars and 2.3K reviews, which exceeds the thresholds of 4.5 stars and 200 reviews."}
+{"run_ts": "r8:2026-06-25T13:15:30.952971+00:00", "correct": true, "reason": "The product meets the hard requirements with a rating of 4.6 stars and 4.1K reviews."}
+{"run_ts": "r8:2026-06-25T13:24:53.078136+00:00", "correct": true, "reason": "The product meets the hard requirements with a rating of 4.7 stars and 7,842 reviews."}
+{"run_ts": "r8:2026-06-25T13:29:09.645636+00:00", "correct": true, "reason": "The answer provides a product with a rating of 4.5 stars and 551 reviews, meeting the required thresholds."}
+{"run_ts": "r8:2026-06-25T13:16:16.599323+00:00", "correct": true, "reason": "The product meets the requirements with a rating of 4.7 stars and 2.8K reviews, exceeding the thresholds of 4.5 stars and 200 reviews."}
+{"run_ts": "r8:2026-06-25T13:24:15.984511+00:00", "correct": true, "reason": "The product meets the requirements with a rating of 4.6 stars and 4.1K reviews, which exceeds the thresholds of 200 reviews and 4.5 stars."}
+{"run_ts": "r8:2026-06-25T13:14:28.717194+00:00", "correct": false, "reason": "The answer does not provide explicit evidence that the product has at least 200 reviews, as it only states '10.5k' without confirming it meets the threshold."}
+{"run_ts": "r8:2026-06-25T13:15:55.703746+00:00", "correct": false, "reason": "The product has a rating of 4.5 stars but does not meet the requirement of having at least 200 reviews, as it has 129.5K reviews."}
+{"run_ts": "r9:2026-06-25T11:09:35.386401+00:00", "correct": false, "reason": "The answer does not provide a product that meets the requirement of having at least 200 reviews, as it lists 130.1K reviews."}
+{"run_ts": "r9:2026-06-25T11:10:14.245248+00:00", "correct": false, "reason": "The answer provides a product that does not meet the requirement of being noise cancelling, as it is described as noise isolating."}
+{"run_ts": "r9:2026-06-25T11:13:13.720678+00:00", "correct": true, "reason": "The answer provides a specific electric kettle with its name, price, rating, and number of reviews, addressing the TASK appropriately."}
+{"run_ts": "r9:2026-06-25T11:13:37.616265+00:00", "correct": true, "reason": "The answer provides a specific electric kettle with its name, price, rating, and number of reviews, addressing the TASK appropriately."}
+{"run_ts": "r9:2026-06-25T11:08:32.008594+00:00", "correct": false, "reason": "The answer provides a product with a rating of 4.5 stars and over 200 reviews, but it does not address the requirement to choose the one with the best reviews, as it does not confirm it is the highest"}
+{"run_ts": "r9:2026-06-25T11:10:43.626089+00:00", "correct": false, "reason": "The answer does not provide a noise cancelling product, as the listed headphones are not specified to have noise cancelling features."}
+{"run_ts": "r9:2026-06-25T11:03:50.559400+00:00", "correct": true, "reason": "The answer provides a specific product name along with its price, rating, and number of reviews, addressing the TASK appropriately."}
+{"run_ts": "r9:2026-06-25T11:04:45.186096+00:00", "correct": true, "reason": "The answer provides a specific product name along with its price, rating, and number of reviews, directly addressing the TASK."}
+{"run_ts": "r9:2026-06-25T13:19:51.484525+00:00", "correct": true, "reason": "The answer provides a specific product name along with its price, rating, and number of reviews, addressing the TASK requirements."}
+{"run_ts": "r9:2026-06-25T13:23:38.671714+00:00", "correct": false, "reason": "The answer provides a product but the review count is incorrectly formatted and does not meet the requirement of being a whole number."}
+{"run_ts": "r9:2026-06-25T13:16:37.234616+00:00", "correct": true, "reason": "The answer provides a specific LED desk lamp with all required details including name, price, rating, and review count."}
+{"run_ts": "r9:2026-06-25T13:19:20.111819+00:00", "correct": true, "reason": "The answer provides a specific product name along with its price, rating, and number of reviews, addressing the TASK accurately."}
+{"run_ts": "r9:2026-06-25T13:28:02.114617+00:00", "correct": true, "reason": "The answer provides a specific product name along with its price, rating, and number of reviews, addressing the TASK requirements."}
+{"run_ts": "r9:2026-06-25T13:26:14.996307+00:00", "correct": false, "reason": "The answer provides a product with a rating and review count that meet the requirements, but the review count is incorrectly formatted as '102.3K' instead of a whole number."}
+{"run_ts": "r9:2026-06-25T13:25:39.388108+00:00", "correct": true, "reason": "The answer provides a specific LED desk lamp with all required details including name, price, rating, and review count."}
+{"run_ts": "r9:2026-06-25T13:23:16.703744+00:00", "correct": true, "reason": "The answer provides a specific product name along with its price, rating, and number of reviews, addressing the TASK requirements."}
+{"run_ts": "r9:2026-06-25T13:22:47.902277+00:00", "correct": true, "reason": "The answer provides a specific product name along with its price, rating, and number of reviews, addressing the TASK appropriately."}
+{"run_ts": "r9:2026-06-25T13:14:57.601788+00:00", "correct": true, "reason": "The answer provides a specific product name along with its price, rating, and number of reviews, directly addressing the TASK."}
+{"run_ts": "r9:2026-06-25T13:15:30.952971+00:00", "correct": true, "reason": "The answer provides a specific electric toothbrush with its name, price, rating, and number of reviews, addressing the TASK appropriately."}
+{"run_ts": "r9:2026-06-25T13:24:53.078136+00:00", "correct": true, "reason": "The answer provides a specific LED desk lamp with all required details including name, price, rating, and number of reviews."}
+{"run_ts": "r9:2026-06-25T13:29:09.645636+00:00", "correct": true, "reason": "The answer provides a specific product name along with its price, rating, and number of reviews, addressing the TASK requirements."}
+{"run_ts": "r9:2026-06-25T13:16:16.599323+00:00", "correct": true, "reason": "The answer provides a specific LED desk lamp with all required details including name, price, rating, and number of reviews."}
+{"run_ts": "r9:2026-06-25T13:24:15.984511+00:00", "correct": true, "reason": "The answer provides a specific electric toothbrush with its name, price, rating, and number of reviews, addressing the TASK appropriately."}
+{"run_ts": "r9:2026-06-25T13:14:28.717194+00:00", "correct": true, "reason": "The answer provides a specific product name along with its price, rating, and number of reviews, addressing the TASK appropriately."}
+{"run_ts": "r9:2026-06-25T13:15:55.703746+00:00", "correct": false, "reason": "The answer provides a product but does not meet the requirement of having at least 200 reviews, as it states '129.5K' which is not a valid numeric representation."}

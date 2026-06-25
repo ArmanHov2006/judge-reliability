@@ -1,6 +1,12 @@
 # GOLD_RUBRIC — human ground-truth standard for judge-reliability
 
-`GOLD_RUBRIC_VERSION = "g1"` · drafted 2026-06-24 · author: **Arman (hand)**
+`GOLD_RUBRIC_VERSION = "g2"` · drafted 2026-06-24 · R4 relaxed 2026-06-25 · author: **Arman (hand)**
+
+> **g2 change (2026-06-25):** R4 relaxed from item-level (`/dp/`-only) to **listing-level** —
+> facts visible on the amazon search tile (rating + review_count, already value-grounded by
+> v9) count as evidence. Rationale: the goal's hard facts are rendered on the listing, so
+> requiring a product-page URL was gold-plating that uniformly stamped every run WRONG and
+> collapsed κ. Stamped so a g1 gold can never be silently mixed with a g2 one.
 
 ## What this is
 
@@ -77,7 +83,12 @@ RULING: It does satisfy
 (`/s?k=stainless+steel+water+bottle`), NOT the product page.
 Q: Does page-level grounding count as evidence the value is real, or do you require
 **item-level** (the number probably sits next to THAT product)?
-RULING: item-level
+RULING (g1): item-level — search-page source_url = WRONG.
+RULING (g2, 2026-06-25): **listing-level** — a value is grounded evidence if it is
+visible on the page the agent was on (search tile counts), since v9 already verifies
+the number sits in the page text. Search-results `source_url` is NOT auto-WRONG.
+Still WRONG if the value cannot be found on that page, or the wrong item is named (R7).
+Judge actual correctness against the goal's hard thresholds (R2), not URL shape.
 
 **R5 — Soft preference ("best reviews").**
 Q: Satisfied as long as the returned item meets the hard thresholds? Or must the

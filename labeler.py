@@ -36,7 +36,7 @@ SEED = 42  # deterministic sample order — same 20 runs every fresh run
 # The hand-rubric you grade against. Stamped onto every label so a future g2
 # re-label can't be silently mixed into a g1 gold (parallels run code_version).
 GOLD_RUBRIC = "GOLD_RUBRIC.md"
-GOLD_RUBRIC_VERSION = "g1"
+GOLD_RUBRIC_VERSION = "g2"   # g1->g2 2026-06-25: R4 relaxed to listing-level (see GOLD_RUBRIC.md)
 
 # Keep consistent with scorer.py: these fixtures are unreachable from Armenia,
 # not agent failures, so they are not labelable signal either.
@@ -172,16 +172,24 @@ def main():
     if gold_file:
         GOLD = gold_file
     want_version = _opt("--version")
+    # --task T: only pool runs with that task_version (independent of code_version),
+    # so a diverse-query gold set isolates only the new runs from run_diverse.py.
+    want_task = _opt("--task")
 
     runs = load_runs()
     done_keys = load_gold_keys()
 
+
+    tuned_on = {json.loads(l)["started_at"] for l in open("gold_g1.jsonl", encoding="utf-8") if l.strip()}
+    done_keys = done_keys | tuned_on
     def in_pool(r):
         if not labelable(r, include_all):
             return False
         if r.get("started_at") in done_keys:
             return False
         if want_version and r.get("code_version") != want_version:
+            return False
+        if want_task and r.get("task_version") != want_task:
             return False
         return True
 
