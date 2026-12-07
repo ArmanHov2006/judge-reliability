@@ -1,6 +1,6 @@
-"""Hand-label CLI — the ONLY source of ground truth in this eval.
+"""Label CLI — the ONLY source of ground truth in this eval.
 
-Arman labels runs by hand. The judge never sees these labels; these labels
+Labels are typed in at this prompt. The judge never sees these labels; these labels
 judge the judge. Claude must NOT run this to fill gold.jsonl — a judge graded
 by a judge is circular and voids the measurement (see HANDOFF.md HARD GATE).
 
@@ -10,7 +10,7 @@ What it does:
     correct); labeling those just pads agreement % with free agreements and
     lies to Cohen's kappa. So we label the contested stratum only.
   - Shows goal + start_url + collected answer. Hides the judge's verdict on
-    purpose — seeing it would anchor the human and void the comparison.
+    purpose — seeing it would anchor the labeler and void the comparison.
   - Appends one JSON line per label to gold.jsonl, keyed by started_at (unique
     per run, the same identity the scorer's judge cache uses).
   - Resumable: re-running skips runs already in gold.jsonl.
@@ -33,7 +33,7 @@ RUNS = "runs.jsonl"
 GOLD = "gold.jsonl"
 SEED = 42  # deterministic sample order — same 20 runs every fresh run
 
-# The hand-rubric you grade against. Stamped onto every label so a future g2
+# The rubric you grade against. Stamped onto every label so a future g2
 # re-label can't be silently mixed into a g1 gold (parallels run code_version).
 GOLD_RUBRIC = "GOLD_RUBRIC.md"
 GOLD_RUBRIC_VERSION = "g2"   # g1->g2 2026-06-25: R4 relaxed to listing-level (see GOLD_RUBRIC.md)

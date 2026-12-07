@@ -1,6 +1,6 @@
-# GOLD_RUBRIC — human ground-truth standard for judge-reliability
+# GOLD_RUBRIC — ground-truth standard for judge-reliability
 
-`GOLD_RUBRIC_VERSION = "g2"` · drafted 2026-06-24 · R4 relaxed 2026-06-25 · author: **Arman (hand)**
+`GOLD_RUBRIC_VERSION = "g2"` · drafted 2026-06-24 · R4 relaxed 2026-06-25 · author: **Arman**
 
 > **g2 change (2026-06-25):** R4 relaxed from item-level (`/dp/`-only) to **listing-level** —
 > facts visible on the amazon search tile (rating + review_count, already value-grounded by
@@ -10,7 +10,7 @@
 
 ## What this is
 
-The independent rule **you** apply when hand-labeling `gold_v10.jsonl`. It is the
+The independent rule **you** apply when labeling `gold_v10.jsonl`. It is the
 **ruler**. The LLM judge (`scorer.JUDGE_SYSTEM`, `r5`) is the **thing under test**.
 Cohen's κ = how often the judge's verdict matches a label produced by THIS rule.
 
@@ -164,6 +164,6 @@ VERDICT: `[ ] CORRECT  [ ] WRONG  [ x ] SKIP` decided by rule: P0b  why: near-du
 
 ## After you fill this
 
-1. Commit: `git add GOLD_RUBRIC.md && git commit -m "eval(gold): g1 hand rubric"`
+1. Commit: `git add GOLD_RUBRIC.md && git commit -m "eval(gold): g1 rubric"`
 2. Claude wires `labeler.py` to print this path in its header.
 3. THEN diversify the amazon query + regen, relabel under g1, re-measure κ.

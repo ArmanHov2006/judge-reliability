@@ -1,10 +1,10 @@
-"""Score the judge against human gold labels — the measurement that decides
+"""Score the judge against saved gold labels — the measurement that decides
 whether the judge is trustworthy.
 
 Two questions, two modes:
 
   python score_gold.py            # B2: judge vs human
-     Joins gold.jsonl (human truth) to the judge's verdict on the same runs.
+     Joins gold.jsonl (the labels) to the judge's verdict on the same runs.
      Reports raw agreement %, Cohen's kappa, and the over-credit / under-credit
      split. Kappa matters because the base rate is lopsided (~18% correct): a
      judge that blindly says WRONG already agrees with the human ~80% of the
@@ -224,7 +224,7 @@ def run_flip(gold, runs, k):
 def main():
     gold = load_gold()
     if not gold:
-        print(f"{gold_path()} is empty. Hand-label first: python labeler.py"
+        print(f"{gold_path()} is empty. Label runs first: python labeler.py"
               + (f" --gold {gold_path()}" if gold_path() != "gold.jsonl" else ""))
         return
     runs = load_runs_by_key()

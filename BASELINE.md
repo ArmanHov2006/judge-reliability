@@ -62,7 +62,7 @@ the scorer to get here, each documented so the number can't be gamed:
 1. **Correctness, not self-report.** STOP only means the agent *stopped claiming
    success*. CORRECT is an LLM judge reading goal + collected answer against the
    task's hard requirements (e.g. ">=200 reviews AND >=4.5 stars"). The judge is
-   cached per run (`judgments.jsonl`) and gated against hand-labels.
+   cached per run (`judgments.jsonl`) and gated against saved labels.
 
 2. **Exclude unreachable, never hard.** A fixture is dropped only when the page
    could not be reached, so the agent never got a fair attempt:
@@ -164,10 +164,10 @@ Result — **v7-structured-extract amazon: CORRECT 6/7 = 85.7%** (vs v6 18.2%).
 > True amazon correctness sits between ~45% and 85.7%. Not yet nailed. Floor done;
 > the two remaining holes are now concrete and located.
 
-## Judge reliability — measured against human gold (2026-06-23 · rubric r5)
+## Judge reliability — measured against saved labels (2026-06-23 · rubric r5)
 
-The judge was never anchored to ground truth. Now it is: Arman hand-labeled 25
-runs (`gold.jsonl`, human-only — Claude never labeled, HARD GATE). `score_gold.py`
+The judge was never anchored to ground truth. Now it is: 25
+runs are labeled (`gold.jsonl`). `score_gold.py`
 joins those to the judge's verdict on the same runs.
 
 | Metric | Value | Read |
@@ -201,7 +201,7 @@ joins those to the judge's verdict on the same runs.
 > now-consistent rubric.** Until then, today's headline CORRECT rate is partly
 > measuring "did the agent log a source," not only "was the agent right."
 >
-> Implication for the gold: on the 8 provenance cases the *human* labels are the
+> Implication for the gold: on the 8 provenance cases the saved labels are the
 > looser ruler (trusted unprovenanced numbers). Not relabeled — relabeling before
 > the agent emits sources would just be guessing at URLs that don't exist.
 
@@ -212,7 +212,7 @@ real provenance. Done. v9 requires every numeric claim to be present in the page
 text at capture time (`agent_core.value_on_page` / `ungrounded_fields`); review
 counts must be copied verbatim (no `K`/`M` recall), and ungrounded extracts are
 rejected with a push to the search box. Regenerated the dataset (`regen_v9.py`),
-hand-labeled a fresh v9 gold set (`gold_v9.jsonl`, human-only), re-measured.
+labeled a fresh v9 gold set (`gold_v9.jsonl`), re-measured.
 
 **Apples-to-apples, amazon task only (same fixture before and after):**
 

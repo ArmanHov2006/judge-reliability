@@ -12,7 +12,7 @@
 > and it miscounted "18.2K reviews" as failing ">=200" — 06-20's bug, regressed → narrowed
 > `JUDGE_SYSTEM` to identity/naming + soft-preference only, told it thresholds are pre-verified.
 > Raw agreement: 0%→60%→**72%**. **κ stayed 0.000 the entire time anyway** — checked the gold
-> file directly: **25/25 hand labels are CORRECT, zero WRONG.** Not a labeling error — these
+> file directly: **25/25 saved labels are CORRECT, zero WRONG.** Not a labeling error — these
 > are commodity queries (skillet/kettle/lamp) with one obvious winner, and the v9/v10 agent
 > reliably finds it when it reaches `done`. By the κ formula, `P(human=WRONG)=0` forces
 > `p_e = p_o` identically, so κ=0 no matter how good the judge is. **This wall is the gold's
@@ -52,9 +52,9 @@ opening new work — [[Action Agent — Cohen's κ & the Chance-Agreement Floor 
 
 ---
 
-## ▶ SUPERSEDED — 2026-06-25 14:00 · first honest held-out κ (the AM plan, executed PM)
+## ▶ SUPERSEDED — 2026-06-25 14:00 · first κ on gold_v9 (the AM plan, executed PM)
 
-> **Status update (06-25):** r7 scored **κ=0.019 on held-out `gold_v9`** (vs 0.651 tuned-on `gold_g1`). 13/13 disagreements one-directional (judge WRONG, human CORRECT). Root cause was NOT an overfit judge — it was the **ruler**: `gold_v9` was labeled 06-23, *before* `GOLD_RUBRIC g1` (06-24), so it used the old "search-URL = fine" standard R4 forbids (**label drift**); and it's a **RAYMYLO monoculture** → after P0b dedup n≈4 → κ meaningless. **Clean held-out κ is blocked on eval diversity.** Lessons → Field Manual §10.
+> **Status update (06-25):** r7 scored **κ=0.019 on `gold_v9`** (not a separate test set: 9 of its 16 runs are also in gold_g1_clean; vs 0.651 tuned-on `gold_g1`). 13/13 disagreements one-directional (judge WRONG, human CORRECT). Root cause was NOT an overfit judge — it was the **ruler**: `gold_v9` was labeled 06-23, *before* `GOLD_RUBRIC g1` (06-24), so it used the old "search-URL = fine" standard R4 forbids (**label drift**); and it's a **RAYMYLO monoculture** → after P0b dedup n≈4 → κ meaningless. **A clean κ on a separate test set is blocked on eval diversity.** Lessons → Field Manual §10.
 
 **The wall:** one query → one product (RAYMYLO) → monoculture. **Break it = vary the query.**
 
@@ -65,7 +65,7 @@ $PY = "..\playwright-anthropic-app\venv\Scripts\python.exe"
 & $PY -c "import openai, playwright; print('venv ok')"
 ```
 
-**1 · Diversify — hand-write `run_diverse.py` (conceptual core; fixed list §9 + diverse §10.4):**
+**1 · Diversify — write `run_diverse.py` (conceptual core; fixed list §9 + diverse §10.4):**
 ```python
 import asyncio
 from agent_core import run_agent
@@ -94,7 +94,7 @@ asyncio.run(main())
 & $PY run_diverse.py
 ```
 
-**3 · Relabel under g1 — HAND ONLY, 🔒 HARD GATE (~15 min):**
+**3 · Relabel under g1 — 🔒 HARD GATE (~15 min):**
 ```powershell
 & $PY labeler.py --gold gold_v11_diverse.jsonl --task amazon-v3-diverse -n 20
 ```
@@ -122,28 +122,28 @@ asyncio.run(main())
 Make the LLM judge **trustworthy**. It is currently non-deterministic — `gpt-4o-mini`
 flips verdicts on the same `done` run at `temperature=0` (documented in `BASELINE.md`).
 The agent's headline "~60% CORRECT (v8-source-url)" rests on a ruler that wobbles, and
-the judge has **zero human ground truth** anchoring it. Fix that.
+the judge has **zero ground-truth labels** anchoring it. Fix that.
 
 ## Produce two numbers
-1. **Judge ↔ human agreement %** on a gold set Arman hand-labeled.
+1. **Judge ↔ human agreement %** on a saved gold set.
 2. **Judge self-consistency** — flip rate over k=3 re-judges of the same runs.
 Report **Cohen's κ** next to raw agreement (base rate ~18% CORRECT → raw % over-counts;
 κ corrects for chance).
 
 ## HARD GATE — do not violate
-Gold labels are **hand-written by Arman**. Claude must NOT label the gold set.
-Judge-graded-by-judge is circular and voids the whole measurement. The hand-labels
+Gold labels come only from `labeler.py`. Claude must NOT label the gold set.
+Judge-graded-by-judge is circular and voids the whole measurement. The saved labels
 are the only ground truth in the system.
 
 ## Tiered targets
-- 🟥 FLOOR: `gold.jsonl` with ≥15 human labels + judge-vs-gold agreement %.
+- 🟥 FLOOR: `gold.jsonl` with ≥15 labels + judge-vs-gold agreement %.
 - 🟧 TARGET: ≥20 labels, agreement % + over-credit/under-credit split, flip rate (k=3).
 - 🟨 STRETCH: fix worst disagreement class (tighten `JUDGE_SYSTEM` or swap judge model),
   re-measure, show agreement moved before→after.
 
-## Runbook (B1 done, B2/B3 built — waiting on human labels)
+## Runbook (B1 done, B2/B3 built — waiting on labels)
 ```
-python labeler.py             # B1  hand-label 20 runs -> gold.jsonl  (ARMAN ONLY)
+python labeler.py             # B1  label 20 runs -> gold.jsonl
 python score_gold.py          # B2  judge vs human: agreement %, kappa, over/under split
 python score_gold.py --flip 3 # B3  judge vs itself: flip rate (the temp=0 noise)
 ```
@@ -158,7 +158,7 @@ python score_gold.py --flip 3 # B3  judge vs itself: flip rate (the temp=0 noise
   fully dominant. Proven: an all-WRONG judge = 80% raw agreement but kappa=0.0.
 
 HARD GATE still binds: Claude must NOT run `labeler.py` to fill gold. Smoke-tests
-were fed `q` (0 rows written). Gold is hand-only.
+were fed `q` (0 rows written). Gold labels come only from `labeler.py`.
 
 ## State
 - `runs.jsonl` = 89 lines, `judgments.jsonl` = 263 cached verdicts.
@@ -172,9 +172,9 @@ were fed `q` (0 rows written). Gold is hand-only.
 ## Off-board (do not touch)
 `sentinel`, `sentinel-operator`, `architecture-landing`.
 
-## Proof block — FILLED 2026-06-23 (rubric r5, 25 human labels)
+## Proof block — FILLED 2026-06-23 (rubric r5, 25 saved labels)
 ```
-[x] human gold labels (hand):  25   (TARGET 20 cleared)
+[x] gold labels:               25   (TARGET 20 cleared)
 [x] judge↔human agreement %:   36.0% (9/25)
 [x] Cohen's κ:                 0.065 (slight — ~chance; judge is NOT trustworthy)
 [x] over-credit / under-credit:0 / 16   (judge systematically TOO HARSH)
@@ -194,7 +194,7 @@ a source," not only correctness.
 Made provenance real instead of gutting the gate. v9 verifies every numeric claim
 is on the page at capture (`value_on_page`/`ungrounded_fields`), rejects ungrounded
 extracts, pushes the agent to search. Regenerated (`regen_v9.py`), relabeled fresh
-v9 gold (`gold_v9.jsonl`, 16 human labels), re-measured.
+v9 gold (`gold_v9.jsonl`, 16 labels), re-measured.
 
 RESULT (amazon task, same fixture before/after):
 ```
