@@ -14,7 +14,7 @@
 > Raw agreement: 0%→60%→**72%**. **κ stayed 0.000 the entire time anyway** — checked the gold
 > file directly: **25/25 saved labels are CORRECT, zero WRONG.** Not a labeling error — these
 > are commodity queries (skillet/kettle/lamp) with one obvious winner, and the v9/v10 agent
-> reliably finds it when it reaches `done`. By the κ formula, `P(human=WRONG)=0` forces
+> reliably finds it when it reaches `done`. By the κ formula, `P(label=WRONG)=0` forces
 > `p_e = p_o` identically, so κ=0 no matter how good the judge is. **This wall is the gold's
 > negative-variance, not the judge.** Full chain in vault:
 > [[Action Agent — Stale Gate & the Returning Math Bug (06-25)]].
@@ -54,7 +54,7 @@ opening new work — [[Action Agent — Cohen's κ & the Chance-Agreement Floor 
 
 ## ▶ SUPERSEDED — 2026-06-25 14:00 · first κ on gold_v9 (the AM plan, executed PM)
 
-> **Status update (06-25):** r7 scored **κ=0.019 on `gold_v9`** (not a separate test set: 9 of its 16 runs are also in gold_g1_clean; vs 0.651 tuned-on `gold_g1`). 13/13 disagreements one-directional (judge WRONG, human CORRECT). Root cause was NOT an overfit judge — it was the **ruler**: `gold_v9` was labeled 06-23, *before* `GOLD_RUBRIC g1` (06-24), so it used the old "search-URL = fine" standard R4 forbids (**label drift**); and it's a **RAYMYLO monoculture** → after P0b dedup n≈4 → κ meaningless. **A clean κ on a separate test set is blocked on eval diversity.** Lessons → Field Manual §10.
+> **Status update (06-25):** r7 scored **κ=0.019 on `gold_v9`** (not a separate test set: 9 of its 16 runs are also in gold_g1_clean; vs 0.651 tuned-on `gold_g1`). 13/13 disagreements one-directional (judge WRONG, saved label CORRECT). Root cause was NOT an overfit judge — it was the **ruler**: `gold_v9` was labeled 06-23, *before* `GOLD_RUBRIC g1` (06-24), so it used the old "search-URL = fine" standard R4 forbids (**label drift**); and it's a **RAYMYLO monoculture** → after P0b dedup n≈4 → κ meaningless. **A clean κ on a separate test set is blocked on eval diversity.** Lessons → Field Manual §10.
 
 **The wall:** one query → one product (RAYMYLO) → monoculture. **Break it = vary the query.**
 
@@ -125,7 +125,7 @@ The agent's headline "~60% CORRECT (v8-source-url)" rests on a ruler that wobble
 the judge has **zero ground-truth labels** anchoring it. Fix that.
 
 ## Produce two numbers
-1. **Judge ↔ human agreement %** on a saved gold set.
+1. **Judge ↔ saved-label agreement %** on a saved gold set.
 2. **Judge self-consistency** — flip rate over k=3 re-judges of the same runs.
 Report **Cohen's κ** next to raw agreement (base rate ~18% CORRECT → raw % over-counts;
 κ corrects for chance).
@@ -144,7 +144,7 @@ are the only ground truth in the system.
 ## Runbook (B1 done, B2/B3 built — waiting on labels)
 ```
 python labeler.py             # B1  label 20 runs -> gold.jsonl
-python score_gold.py          # B2  judge vs human: agreement %, kappa, over/under split
+python score_gold.py          # B2  judge vs saved labels: agreement %, kappa, over/under split
 python score_gold.py --flip 3 # B3  judge vs itself: flip rate (the temp=0 noise)
 ```
 - `labeler.py` samples the 47 done+collected runs (contested stratum — non-done
@@ -175,7 +175,7 @@ were fed `q` (0 rows written). Gold labels come only from `labeler.py`.
 ## Proof block — FILLED 2026-06-23 (rubric r5, 25 saved labels)
 ```
 [x] gold labels:               25   (TARGET 20 cleared)
-[x] judge↔human agreement %:   36.0% (9/25)
+[x] judge↔saved-label agreement %:   36.0% (9/25)
 [x] Cohen's κ:                 0.065 (slight — ~chance; judge is NOT trustworthy)
 [x] over-credit / under-credit:0 / 16   (judge systematically TOO HARSH)
 [x] flip rate (k=3):           8.0% (2/25)   — bias, not noise
@@ -214,7 +214,7 @@ homogeneous (7/16 near-dup RAYMYLO). Defensible claim = "provenance bias gone,
 
 ## B4.5 — DONE: commit to one best pick (agent v10-commit-best-pick)
 Fixed the item[0] selection. run [15] showed the agent dumping [Bambaw 4.2★,
-RAYMYLO 4.7★]; scorer read item[0]=Bambaw → WRONG (human agreed: no commitment).
+RAYMYLO 4.7★]; scorer read item[0]=Bambaw → WRONG (saved label agreed: no commitment).
 Fixing the SCORER to cherry-pick the good item would reward shotgunning and drop
 κ. Right fix at the source: `scorer.select_best_pick` chooses the best-reviewed
 candidate meeting all thresholds; `agent_core.commit_best_pick` collapses

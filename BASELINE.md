@@ -10,7 +10,7 @@ on the same fixtures.
 
 | Metric | Value | Meaning |
 |---|---|---|
-| **CORRECT rate** | **18.5%** (10/54) | LLM-judge: answer actually satisfies the goal. The honest number. |
+| **CORRECT rate** | **18.5%** (10/54) | LLM-judge verdict that the answer satisfies the goal. The judge agrees with saved labels at κ = 0.065 (see "Judge reliability" below), so read this as a rough estimate. |
 | STOP rate | 53.7% (29/54) | Agent *claimed* success (stopped `done` with collected output). |
 | Lying gap | 35.2pp | Runs the agent thought it nailed but got wrong. The core failure mode. |
 | Excluded | 14 | Infra-invalid runs, not scored (see methodology). |
@@ -172,10 +172,10 @@ joins those to the judge's verdict on the same runs.
 
 | Metric | Value | Read |
 |---|---|---|
-| **Judge↔human agreement** | **36.0%** (9/25) | Raw % — but the base rate is lopsided, so read κ. |
-| **Cohen's κ** | **0.065** (slight) | Barely above chance. The judge and the human are running different rulers. |
-| over-credit | **0** | Judge never passed an answer the human failed. Not the lenient direction. |
-| under-credit | **16** | Judge failed 16 answers the human accepted. The judge is systematically *too harsh*. |
+| **Judge↔saved-label agreement** | **36.0%** (9/25) | Raw % — but the base rate is lopsided, so read κ. |
+| **Cohen's κ** | **0.065** (slight) | Barely above chance. The judge and the saved labels are running different rulers. |
+| over-credit | **0** | Judge never passed an answer the saved label failed. Not the lenient direction. |
+| under-credit | **16** | Judge failed 16 answers the saved labels accepted. The judge is systematically *too harsh*. |
 | flip rate (k=3) | 8% (2/25) | Re-judge noise is real but small — this is **bias, not noise**. |
 
 > [!finding] One gate explains almost the whole gap
