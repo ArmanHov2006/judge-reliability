@@ -219,12 +219,12 @@ labeled a fresh v9 gold set (`gold_v9.jsonl`), re-measured.
 | | legacy v6/v7 | v9-grounded | Read |
 |---|---|---|---|
 | Cohen's κ | **0.000** | **0.636** | Judge went from chance to substantial. |
-| both-correct | 0/19 | 14/16 | Legacy: judge passed NONE of the amazon runs the human accepted. |
+| both-correct | 0/19 | 14/16 | Legacy: judge passed NONE of the amazon runs the saved labels accepted. |
 | under-credit | 12 | 1 | The provenance-gate bias is gone (12→1). |
 | flip rate (k=3) | — | 6.2% | Noise unchanged and small. |
 
 The mechanism: legacy amazon runs carried no `source_url`, so the provenance
-gate failed all 19 — κ=0.000 (judge and human shared zero CORRECT verdicts). v9
+gate failed all 19 — κ=0.000 (judge and saved labels shared zero CORRECT verdicts). v9
 runs carry real, page-verified provenance, so the judge can actually agree. The
 one residual disagreement is the cbc "didn't prove it's *today's*" LLM-strictness
 — unrelated to grounding.
